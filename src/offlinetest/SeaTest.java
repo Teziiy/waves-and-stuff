@@ -14,6 +14,9 @@ public final class SeaTest {
 		if (args.length == 0 || args[0].equals("feet")) {
 			feet();
 		}
+		if (args.length == 0 || args[0].startsWith("open")) {
+			open(args.length == 0 ? "open" : args[0]);
+		}
 		System.out.println(failed == 0 ? "All good" : failed + " failed");
 		System.exit(failed == 0 ? 0 : 1);
 	}
@@ -152,6 +155,59 @@ public final class SeaTest {
 			} else {
 				check(who + " makes foam", around[mode - 1] > quiet[mode - 1] * 1.25);
 				check(who + " does not flicker", flashes < white * 0.002);
+			}
+		}
+	}
+
+	/** Someone runs about, and stands, in the sea itself. Only the waves passing through may foam, never the flat water between them. */
+	private static void open(String which) {
+		ShoreMap map = Tide.coast(BEACH, 34, 0, 0);
+		for (float height : new float[] {0.8F, 0.35F}) {
+			if (!which.equals("open") && !which.equals("open" + height)) {
+				continue;
+			}
+			Config config = new Config();
+			config.waveHeight = height;
+			for (double out : new double[] {1.5, 5.0, 11.0}) {
+				Sea with = new Sea();
+				Sea without = new Sea();
+				var marks = new java.util.ArrayList<Wake.Mark>();
+				long onWave = 0, onFlat = 0;
+				for (int tick = 0; tick < 400; tick++) {
+					double t = 100.0 + tick / 20.0;
+					double x = 60.0 + 4.0 * Math.sin(tick * 0.07);
+					double z = 34 + 20 + out;
+					marks.removeIf(mark -> mark.gone(t));
+					marks.add(new Wake.Mark(x, z, t, 0.8F, 0.0F, 0.0F));
+					Wake wake = new Wake(List.copyOf(marks), List.of(new Wake.Body(1, x, z, 0.0F, 0.0F)));
+					SurfMask a = with.advance(map, t, 60, 55, config, wake);
+					SurfMask b = without.advance(map, t, 60, 55, config, Wake.NONE);
+					if (tick < 100) {
+						continue;
+					}
+					boolean[] own = foam(a, 50, 54, 22);
+					boolean[] plain = foam(b, 50, 54, 22);
+					float[] raised = a.frames[a.frames.length - 1].raised;
+					for (int i = 0; i < own.length; i++) {
+						if (own[i] && !plain[i]) {
+							int cx = (int) ((50 - map.originX + (i % 352) / 16.0) * 2.0);
+							int cz = (int) ((54 - map.originZ + (i / 352) / 16.0) * 2.0);
+							int c = cz * map.m + cx;
+							float up = Math.max(Math.max(raised[c], raised[c + 1]), Math.max(raised[c + map.m], raised[c + map.m + 1]));
+							if (up < 0.15F * height / 0.8F) {
+								onFlat++;
+							} else {
+								onWave++;
+							}
+						}
+					}
+				}
+				String who = "waves " + height + ", " + out + " blocks out: ";
+				System.out.println(who + "extra foam on waves " + onWave + ", on flat water " + onFlat);
+				check(who + "flat water stays clean", onFlat == 0);
+				if (out < 6.0) {
+					check(who + "waves still foam", onWave > 1000);
+				}
 			}
 		}
 	}

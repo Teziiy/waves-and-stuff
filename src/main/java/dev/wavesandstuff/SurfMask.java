@@ -73,6 +73,7 @@ final class SurfMask {
 		List<Wake.Mark> marks = new ArrayList<>(wake.marks());
 		marks.addAll(trails);
 		List<Wake.Mark> near = new ArrayList<>();
+		float[] raised = frames[frames.length - 1].raised;
 		int m = map.m;
 		int[] order = nearestFirst(map, camX, camZ, config.radius);
 		byte[] wetPixels = new byte[PIXELS * PIXELS];
@@ -116,6 +117,15 @@ final class SurfMask {
 				}
 			}
 			boolean stirred = body != null || !near.isEmpty();
+			float h00 = 0.0F, h10 = 0.0F, h01 = 0.0F, h11 = 0.0F;
+			if (stirred && !land) {
+				// Feet only whiten the waves, not the sea they roll through.
+				h00 = raised[c];
+				h10 = raised[c + 1];
+				h01 = raised[c + m];
+				h11 = raised[c + m + 1];
+				stirred = Surf.passing(Math.max(Math.max(h00, h10), Math.max(h01, h11)), config.waveHeight) > 0.0F;
+			}
 			if (!land && !foamy && !stirred) {
 				continue;
 			}
@@ -208,6 +218,9 @@ final class SurfMask {
 						float feet = body == null ? 0.0F : Wake.collar(atX - body.x(), atZ - body.z(), parting);
 						for (int k = 0; k < near.size(); k++) {
 							feet = Math.max(feet, near.get(k).cover(atX, atZ, now));
+						}
+						if (!land) {
+							feet *= Surf.passing(bilinear(h00, h10, h01, h11, fx, fz), config.waveHeight);
 						}
 						cover = Math.max(cover, feet * Math.min(1.0F, config.foam));
 					}

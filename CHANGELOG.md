@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.1
+- Foam from players now stays on the waves. Walking, swimming or landing in flat sea between waves, in the open ocean or in a river no longer leaves any.
+
 ## 1.4.0
 - The waves now react to you. Run through one and every step leaves a ring of foam and throws up droplets; stand still and the water parts white around your legs and trails off behind you. It works for every player you can see. Turn it off with `footsteps` in the settings.
 - Running through a wave no longer kicks up dry sand.

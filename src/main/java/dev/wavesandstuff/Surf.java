@@ -31,6 +31,15 @@ final class Surf {
 		return 0.78F + 0.22F * (float) a;
 	}
 
+	/**
+	 * How much of a wave the sea is here: 0 where it lies flat between waves, out at sea or up a river, 1 where one is
+	 * passing. Ripples running back off the beach stay below the lower bound.
+	 */
+	static float passing(float raised, float waveHeight) {
+		float scale = Math.max(0.2F, waveHeight / 0.8F);
+		return ShoreScanner.smooth(0.15F * scale, 0.30F * scale, raised);
+	}
+
 	/** Seconds since the current wave was due to land here: from just before it arrives until the sand is bare again. */
 	static float landed(double time, double period, float phase) {
 		double since = (time - phase * period - TRAVEL + EARLY) % period;

@@ -117,9 +117,10 @@ final class Feet {
 		if (type == ShoreMap.LAND) {
 			return Math.abs(feet - map.ground[block]) < 0.35 ? type : ShoreMap.NONE;
 		}
-		double surface = map.base[block] + drawn.raisedAt(map, cell);
-		boolean open = map.strength[cell / (map.n * 2) * map.m + cell % (map.n * 2)] > 0.15F;
-		return open && feet < surface && feet + player.getBbHeight() > surface ? type : ShoreMap.NONE;
+		float raised = drawn.raisedAt(map, cell);
+		double surface = map.base[block] + raised;
+		// Between waves this is just the sea, or a river.
+		return Surf.passing(raised, Config.get().waveHeight) > 0.0F && feet < surface && feet + player.getBbHeight() > surface ? type : ShoreMap.NONE;
 	}
 
 	private static void spray(ClientLevel level, Config config, RandomSource random, double x, double z, Player player, SurfMask mask, int drops,
