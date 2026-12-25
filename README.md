@@ -24,7 +24,11 @@ Run through one and it foams and splashes around your feet. Only water that belo
 
 <img src="branding/page/net.webp" alt="Foam spreading over the sand, seen from above" width="49%"> <img src="branding/page/stand.webp" alt="A wave parts around the legs of a player standing on the beach" width="49%">
 
+<img src="branding/page/moon.webp" alt="Waves washing round a campfire on the beach under the moon" width="49%"> <img src="branding/page/jetty.webp" alt="Waves rolling in under a wooden jetty at dusk" width="49%">
+
 <img src="branding/page/shaders.webp" alt="The same wave with and without shaders" width="100%">
+
+<img src="branding/page/race.webp" alt="Two players sprint side by side, one with the mod on and one with it off, and stay level" width="100%">
 
 </div>
 
@@ -35,7 +39,7 @@ Run through one and it foams and splashes around your feet. Only water that belo
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - Optional: Sodium and Iris. With a shader pack on, the waves use that pack's own water
 
-Client-side only. No blocks change and nothing is needed on the server.
+Client-side only. No blocks change, nothing is sent to or needed on the server, and the waves never affect how players move.
 
 ## Settings
 
@@ -63,6 +67,9 @@ Client-side only. No blocks change and nothing is needed on the server.
 `bash src/offlinetest/run.sh` checks without the game that the waves never blink and that feet leave foam (first run
 `./gradlew testCommand` and `bash branding/tide/build.sh`).
 
+`bash src/devtest/walk.sh` plays the same key presses in the game with the mod and without it (walking, sprinting, jumping,
+sneaking, swimming, standing still) and checks that the player is in exactly the same place on every tick.
+
 ## The page's pictures
 
 [`MODRINTH.md`](MODRINTH.md) is the source of the Modrinth page. Its clips are filmed in the game by scripts in
@@ -75,6 +82,7 @@ bash branding/capture/all.sh         # shoots every clip (needs a shader pack in
 bash branding/tide/build.sh          # the wave code, for the artwork
 python branding/tide/finish.py       # clips
 python branding/tide/paint.py --save # headers
+python branding/tide/signs.py        # wooden signs and the closing picture
 python branding/tide/icon.py --save  # icon
 python branding/capture/flicker.py branding/page/*.webp  # nothing may blink
 ```
