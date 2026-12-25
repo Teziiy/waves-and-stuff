@@ -9,8 +9,8 @@
 A swell lifts out at sea. It breaks into foam, slides up the sand and slips away again.<br>
 Then the next one comes. No two are quite the same.
 
-<img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/sign-client.webp?v=4" alt="Client side: works on any server" width="49%"> <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/sign-speed.webp?v=4" alt="Full speed: waves never slow you down" width="49%">
-<img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/sign-quiet.webp?v=4" alt="No noise: the waves add no sound" width="49%"> <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/sign-shader.webp?v=4" alt="Shader ready: Sodium and Iris welcome" width="49%">
+<img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/sign-client.webp?v=4" alt="Client side: works on any server" width="49%"> <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/sign-physics.webp?v=4" alt="Real physics: waves flow around your builds" width="49%">
+<img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/sign-feet.webp?v=4" alt="Splashy feet: run through and kick up foam" width="49%"> <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/sign-shader.webp?v=4" alt="Shader ready: Sodium and Iris welcome" width="49%">
 
 <br>
 

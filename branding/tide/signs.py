@@ -9,8 +9,8 @@ from letters import word,spans
 
 SIGNS={ # name: (big, small, colour)
  'client':('CLIENT SIDE','WORKS ON ANY SERVER',(255,206,88)),
- 'speed':('FULL SPEED','WAVES NEVER SLOW YOU DOWN',(255,144,64)),
- 'quiet':('NO NOISE','THE WAVES ADD NO SOUND',(150,232,228)),
+ 'physics':('REAL PHYSICS','WAVES FLOW AROUND YOUR BUILDS',(255,144,64)),
+ 'feet':('SPLASHY FEET','RUN THROUGH AND KICK UP FOAM',(150,232,228)),
  'shader':('SHADER READY','SODIUM AND IRIS WELCOME',(246,252,252)),
 }
 W,H=640,176
