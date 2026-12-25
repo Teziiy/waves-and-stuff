@@ -52,7 +52,7 @@ Leave a gap, and the water finds it.
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/castle.webp?v=4" alt="A sandcastle standing in the surf with a player on its tower" width="100%">
 
-<br>
+<br><br>
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/head-ocean.webp?v=4" alt="Ocean only" width="100%">
 
@@ -63,7 +63,7 @@ and fade out up rivers. Ponds and lakes stay as still as they ever were.
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/pond.webp?v=4" alt="A still pond beside a beach with waves" width="100%">
 
-<br>
+<br><br>
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/head-coast.webp?v=4" alt="Any coast" width="100%">
 
