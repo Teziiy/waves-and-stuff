@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "package": "dev.wavesandstuff.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "SoundEngineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -1,0 +1,89 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+version = project.mod_version
+group = 'dev.wavesandstuff'
+base { archivesName = 'waves-and-stuff' }
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // Optional at runtime: the mod never requires either of these.
+    compileOnly "maven.modrinth:iris:${iris_version}"
+    localRuntime "maven.modrinth:sodium:${sodium_version}"
+    localRuntime "maven.modrinth:iris:${iris_version}"
+}
+
+processResources {
+    def v = project.version
+    inputs.property 'version', v
+    filesMatching('fabric.mod.json') { expand version: v }
+}
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 25 }
+
+// In-game check, never shipped: ./gradlew runWaveTest
+sourceSets {
+    devtest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+configurations { devtestRuntimeClasspath.extendsFrom localRuntime }
+loom {
+    runs {
+        // The test game, to walk around in: ./gradlew runPlay
+        play {
+            inherit client
+            source sourceSets.main
+            runDir 'run-test'
+            programArgs '--quickPlaySingleplayer', project.findProperty('world') ?: 'Wave Beach', '--username', 'Teziiy', '--width', '1600', '--height', '900'
+        }
+        waveTest {
+            inherit client
+            source sourceSets.devtest
+            runDir 'run-test'
+            property 'fabric.client.gametest'
+            if (project.hasProperty('resizes')) property 'waves.test.resizes', project.property('resizes')
+            if (project.hasProperty('nomod')) property 'fabric.debug.disableModIds', 'waves-and-stuff'
+            if (project.hasProperty('jfr')) vmArg '-XX:StartFlightRecording=filename=rec.jfr,settings=profile'
+            if (project.hasProperty('dive')) property 'waves.test.dive', 'true'
+            if (project.hasProperty('drain')) property 'waves.test.drain', 'true'
+            if (project.hasProperty('shots')) property 'waves.test.shots', project.property('shots')
+            if (project.hasProperty('shaders')) property 'waves.test.shaders', 'true'
+        }
+    }
+}
+
+// Writes the in-game check's command line, so several can run side by side in their own folders (run-test/look.sh).
+tasks.register('testCommand') {
+    dependsOn 'classes', 'devtestClasses', 'configureLaunch'
+    doLast {
+        def run = tasks.named('runWaveTest').get()
+        def lines = run.allJvmArgs + ['-cp', run.classpath.asPath, run.mainClass.get()] + run.args
+        file('build/test-command.txt').text = lines.collect { '"' + it.toString().replace('\\', '/') + '"' }.join('\n')
+    }
+}
+
+// Every version is kept: ./gradlew release copies the jar to releases/ and refuses to overwrite an old one.
+tasks.register('release') {
+    dependsOn build
+    doLast {
+        def jar = tasks.named('jar').get().archiveFile.get().asFile
+        def target = file("releases/${jar.name}")
+        if (target.exists()) throw new GradleException("${jar.name} is already released; raise mod_version in gradle.properties")
+        copy { from jar; into 'releases' }
+        println "Released ${target}"
+    }
+}

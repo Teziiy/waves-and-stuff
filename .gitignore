@@ -1,0 +1,18 @@
+# Build output
+.gradle/
+build/
+releases/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Test games: worlds, logs, raw footage
+run/
+run-test/
+logs/
+*.log
+
+# Python and editors
+__pycache__/
+.idea/
+.vscode/
+.claude/

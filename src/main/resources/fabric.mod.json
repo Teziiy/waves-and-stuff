@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "waves-and-stuff",
+  "version": "${version}",
+  "name": "Waves & Stuff",
+  "description": "Gentle waves that roll in near the shore, break into foam, slide up over the land and drain away. Client-side only; works with Sodium and Iris shaderpacks.",
+  "icon": "assets/waves-and-stuff/icon.png",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.wavesandstuff.WavesAndStuff"] },
+  "mixins": ["waves-and-stuff.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
