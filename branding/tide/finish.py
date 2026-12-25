@@ -71,7 +71,7 @@ def build(name,c,only=None):
     def read(p,l=look): return grade(np.asarray(crop(Image.open(p).convert('RGB'),size,**cr),np.float32)/255,l)
     labels=[]
     if c.get('title'): l=label(c['title'],c.get('scale',4),(255,253,244)); labels.append((l,22,h-22-l.shape[0]))
-    if c.get('badge'): l=label(c['badge'],max(2,c.get('scale',4)-1),(255,144,64)); labels.append((l,w-22-l.shape[1],22))
+    if c.get('badge'): l=label(c['badge'],max(2,c.get('scale',4)-1),(255,144,64)); labels.append((l,22 if c.get('left') else w-22-l.shape[1],22))
     def one(i):
         a=read(f[i])
         if fade and i<fade: # the tail melts into the head, so the loop has no seam

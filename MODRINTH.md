@@ -9,12 +9,16 @@
 A swell lifts out at sea. It breaks into foam, slides up the sand and slips away again.<br>
 Then the next one comes. No two are quite the same.
 
+<br>
+
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/head-roll.webp?v=1" alt="Low tide" width="100%">
 
-<img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/spill.webp?v=1" alt="Slow motion: a wave slides over the sand and drains" width="49%"> <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/net.webp?v=1" alt="Foam spreading over the sand, seen from above" width="49%">
+<img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/spill.webp?v=2" alt="Slow motion: a wave slides over the sand and drains" width="49%"> <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/net.webp?v=1" alt="Foam spreading over the sand, seen from above" width="49%">
 
 Get down low and watch. A thin sheet of water runs up the beach in a lace of foam,<br>
 then drains off and leaves the sand dark, damp and speckled with the last of the bubbles.
+
+<br>
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/head-hit.webp?v=1" alt="Hit and foam" width="100%">
 
@@ -22,6 +26,8 @@ then drains off and leaves the sand dark, damp and speckled with the last of the
 
 The waves are moving water, not a looping picture. When one meets a block that stands above the shore<br>
 it can't climb over. It hits, foams, throws up droplets, finds its way round and slowly slides back.
+
+<br>
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/head-build.webp?v=1" alt="Build on it" width="100%">
 
@@ -32,6 +38,8 @@ Leave a gap, and the water finds it.
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/castle.webp?v=1" alt="A sandcastle standing in the surf with a player on its tower" width="100%">
 
+<br>
+
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/head-ocean.webp?v=1" alt="Ocean only" width="100%">
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/lapse.webp?v=1" alt="Time lapse: the sun goes down behind the beach while waves roll in" width="100%">
@@ -41,12 +49,16 @@ and fade out up rivers. Ponds and lakes stay as still as they ever were.
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/pond.webp?v=1" alt="A still pond beside a beach with waves" width="49%"> <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/runner.webp?v=1" alt="A player sprinting along the beach as a wave washes in" width="49%">
 
+<br>
+
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/head-shaders.webp?v=1" alt="Shaders" width="100%">
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/shaders.webp?v=1" alt="The same wave with and without shaders" width="100%">
 
 One wave, two ways to see it. With a shader pack on, the waves are drawn with that pack's own water.<br>
 Without one, they look right at home in plain Minecraft.
+
+<br>
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/head-settings.webp?v=1" alt="Calm or wild" width="100%">
 
@@ -70,6 +82,8 @@ Open `config/waves-and-stuff.json` in any text editor and save. The sea changes 
 | `enabled` | The whole thing | on | on / off |
 
 <center>
+
+<br>
 
 <img src="https://raw.githubusercontent.com/Teziiy/waves-and-stuff/main/branding/page/head-get.webp?v=1" alt="Jump in" width="100%">
 
