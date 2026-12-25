@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.wavesandstuff.devtest.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "CameraMixin",
+    "StillMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
