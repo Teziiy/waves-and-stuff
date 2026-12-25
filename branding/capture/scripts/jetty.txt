@@ -1,0 +1,21 @@
+# A jetty on posts, one block clear of the water, at the end of the day
+world 26
+cove
+cmd fill -46 64 72 -26 64 74 spruce_planks
+cmd fill -47 63 72 -47 63 74 spruce_planks
+cmd fill -42 56 72 -42 65 72 spruce_log
+cmd fill -42 56 74 -42 65 74 spruce_log
+cmd fill -37 56 72 -37 65 72 spruce_log
+cmd fill -37 56 74 -37 65 74 spruce_log
+cmd fill -32 56 72 -32 65 72 spruce_log
+cmd fill -32 56 74 -32 65 74 spruce_log
+cmd fill -27 56 72 -27 65 72 spruce_log
+cmd fill -27 56 74 -27 65 74 spruce_log
+cmd setblock -42 66 72 lantern
+cmd setblock -37 66 74 lantern
+cmd setblock -32 66 72 lantern
+cmd setblock -27 66 74 lantern
+cmd time set 12100
+wait 60
+phase 60
+shot jetty 150 1.33333 -46.8,67.0,63.8,-51,15,60

@@ -1,0 +1,41 @@
+# The cove in winter: snow, spruces and a cold sea
+world 26
+cove
+cmd fill -102 63 8 22 104 132 air replace #minecraft:logs
+cmd fill -102 63 8 22 104 132 air replace #minecraft:leaves
+cmd fill -102 63 8 22 104 132 air replace short_grass
+cmd fill -102 63 8 22 104 132 air replace fern
+cmd execute positioned -54 0 58 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -57 0 64 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -55 0 69 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -58 0 75 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -54 0 80 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -57 0 86 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -53 0 91 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -60 0 60 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -62 0 70 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -61 0 81 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -63 0 90 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -55 0 50 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -59 0 46 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -52 0 97 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -58 0 99 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -65 0 64 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -66 0 77 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd execute positioned -64 0 53 positioned over world_surface run place feature minecraft:spruce ~ ~ ~
+cmd fill -102 60 8 22 110 132 snow_block replace grass_block
+cmd fill -102 63 8 -30 110 132 snow_block replace sand
+cmd fill -102 62 8 -50 62 132 snow_block replace sand
+cmd fill -49 62 40 -49 62 100 snow_block replace sand
+cmd setblock -47 63 77 stone
+cmd setblock -47 63 78 cobblestone
+cmd setblock -46 63 78 stone
+cmd setblock -47 64 78 snow_block
+cmd fillbiome -102 40 8 -40 100 70 cold_ocean replace warm_ocean
+cmd fillbiome -102 40 71 -40 100 132 cold_ocean replace warm_ocean
+cmd fillbiome -39 40 8 22 100 70 cold_ocean replace warm_ocean
+cmd fillbiome -39 40 71 22 100 132 cold_ocean replace warm_ocean
+cmd time set 3000
+wait 120
+phase 60
+shot cold 150 1.33333 -31.5,66.8,57,52,9,56 -32.2,66.5,58.4,55,9,56

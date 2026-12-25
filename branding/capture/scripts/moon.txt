@@ -1,0 +1,9 @@
+# Moonrise over the sea, with a campfire on the sand
+world 26
+cove
+cmd setblock -44 63 60 campfire
+cmd fill -46 63 62 -45 63 62 stripped_jungle_log[axis=x]
+cmd time set 13750
+wait 60
+phase 60
+shot moon 150 1.33333 -50.5,65.0,58,-80,1,60

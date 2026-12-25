@@ -19,4 +19,8 @@ CLIPS={
  'shaders':dict(src=['shaders-on/shaders'],second=['shaders-off/shaders'],fade=15,size=WIDE,look=NOON,sides=[('SHADERS',0),('NO SHADERS',1)],q=30),
  'calm':dict(src=['calm/calm'],size=PAIR,fade=15,look=NOON,title='CALM',q=38),
  'wild':dict(src=['wild/wild'],size=PAIR,fade=15,look=NOON,title='WILD',q=38),
+ 'cold':dict(src=['cold/cold'],size=WIDE,fade=15,look=dict(black=.03,contrast=.3,sat=1.3,warm=-.01,clear=.3),q=22),
+ 'moon':dict(src=['moon/moon'],size=PAIR,fade=15,look=dict(gamma=.85,contrast=.2,sat=1.25,warm=.0,bloom=.45,at=.6),q=42),
+ 'jetty':dict(src=['jetty/jetty'],size=PAIR,fade=15,look=GOLD,q=38),
+ 'race':dict(src=['race-on/race'],stack=['race-off/race'],size=WIDE,fade=6,look=NOON,sides=[('MOD ON',0),('MOD OFF',1)],q=38),
 }

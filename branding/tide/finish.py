@@ -67,10 +67,10 @@ def sequence(c):
 def build(name,c,only=None):
     # Real time is 1.3333 ticks a frame at 67 ms. Slow motion: 0.6667, half speed
     size=c['size']; w,h=size; f=sequence(c); step=c.get('step',1); f=f[::step]; blur=c.get('blur',1); f=[f[i:i+blur] for i in range(0,len(f),blur)]; fade=c.get('fade',0); n=len(f)-fade
-    look=c.get('look',{}); cr=c.get('crop',{}); B=c.get('second') and sequence(dict(src=c['second']))[::step]
+    look=c.get('look',{}); cr=c.get('crop',{}); B=c.get('second') and sequence(dict(src=c['second']))[::step]; S=c.get('stack') and [[q] for q in sequence(dict(src=c['stack']))[::step]]; part=(w,h//2) if S else size
     def read(p,l=look): # the shutter stays open for three quarters of the time
         p=[p] if isinstance(p,str) else p[:max(1,len(p)*3//4)]
-        return grade(sum((np.asarray(crop(Image.open(q).convert('RGB'),size,**cr),np.float32)/255)**2.2 for q in p).__truediv__(len(p))**(1/2.2),l)
+        return grade(sum((np.asarray(crop(Image.open(q).convert('RGB'),part,**cr),np.float32)/255)**2.2 for q in p).__truediv__(len(p))**(1/2.2),l)
     labels=[]
     if c.get('title'): l=label(c['title'],c.get('scale',4),(255,253,244)); labels.append((l,22,h-22-l.shape[0]))
     if c.get('badge'): l=label(c['badge'],max(2,c.get('scale',4)-1),(255,144,64)); labels.append((l,22 if c.get('left') else w-22-l.shape[1],22))
@@ -78,6 +78,10 @@ def build(name,c,only=None):
         a=read(f[i])
         if fade and i<fade: # the tail melts into the head, so the loop has no seam
             k=(i+1)/(fade+1); a=a*k+read(f[n+i])*(1-k)
+        if S: # two takes, one above the other
+            b=read(S[i])
+            if fade and i<fade: k=(i+1)/(fade+1); b=b*k+read(S[n+i])*(1-k)
+            a=np.concatenate([a,b],0); a[h//2-2:h//2+2]=1
         if B: # wipe between two takes of the very same wave
             b=read(B[i],c.get('look2',look)); t=i/n
             if i<fade: k=(i+1)/(fade+1); b=b*k+read(B[n+i],c.get('look2',look))*(1-k)
@@ -89,6 +93,8 @@ def build(name,c,only=None):
         for l,x,y in labels: put(a,l,x,y)
         if B:
             for t,x in c['sides']: l=label(t,3,(255,253,244)); put(a,l,22 if x==0 else w-22-l.shape[1],h-22-l.shape[0])
+        if S:
+            for t,k in c['sides']: l=label(t,4,(255,253,244)); put(a,l,22,(h//2-14-l.shape[0]) if k==0 else h-22-l.shape[0])
         a[~shape]=0
         return Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8),'RGBA')
     with ThreadPoolExecutor(6) as e: return list(e.map(one,range(n) if only is None else [i%n for i in only])),n

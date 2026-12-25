@@ -112,6 +112,8 @@ HEADERS={ # name: (text, a material for each letter in turn)
  'ocean':('OCEAN ONLY',['teal']*5+['foam']+['pond']*4),
  'shaders':('SHADERS',['navy','navy','navy','coral','gold','gold','gold']),
  'settings':('CALM OR WILD',['pond','pond','pond','pond','foam','foam','foam','foam','coral','coral','coral','coral']),
+ 'coast':('ANY COAST',['pond','pond','pond','foam','foam','coral','gold','teal','teal']),
+ 'speed':('SAME SPEED',['coral']*4+['foam']+['gold']*5),
  'get':('JUMP IN',['coral','coral','coral','coral','foam','teal','teal']),
 }
 SIZE=(804,165)

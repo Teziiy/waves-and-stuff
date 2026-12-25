@@ -1,0 +1,18 @@
+# The same key presses with the mod switched on and off
+world 26
+cove straight
+cmd fill -44 63 59 -44 65 59 stripped_birch_log
+cmd fill -44 63 73 -44 65 73 stripped_birch_log
+cmd setblock -44 66 59 orange_wool
+cmd setblock -44 66 73 cyan_wool
+cmd time set 8300
+config {"enabled":true}
+third on
+cmd gamemode survival @a
+cmd tp @a -41.4 63 53.5 0 0
+wait 40
+phase 128
+at 0 look 0,0
+at 0 hold forward
+at 0 hold sprint
+shot race 80 1.33333 -55.5,67.2,66,-90,11,45
