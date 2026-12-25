@@ -12,15 +12,17 @@
 
 A swell rises offshore, breaks into foam, slides up the sand and drains away, leaving the beach damp behind it.
 The waves are simulated as moving water: they pile up, flow around what you build and run back when something is in the way.
-Only water that belongs to an ocean gets them. Ponds and lakes stay still.
+Run through one and it foams and splashes around your feet. Only water that belongs to an ocean gets them. Ponds and lakes stay still.
 
 <div align="center">
+
+<img src="branding/page/feet.webp" alt="Slow motion: foam bursts around the feet of a player running through a wave" width="100%">
 
 <img src="branding/page/build.webp" alt="Time lapse: a sandcastle goes up while the waves keep coming" width="100%">
 
 <img src="branding/page/rock.webp" alt="Slow motion: a wave breaks on a rock" width="100%">
 
-<img src="branding/page/net.webp" alt="Foam spreading over the sand, seen from above" width="49%"> <img src="branding/page/pond.webp" alt="A still pond beside a beach with waves" width="49%">
+<img src="branding/page/net.webp" alt="Foam spreading over the sand, seen from above" width="49%"> <img src="branding/page/stand.webp" alt="A wave parts around the legs of a player standing on the beach" width="49%">
 
 <img src="branding/page/shaders.webp" alt="The same wave with and without shaders" width="100%">
 
@@ -47,7 +49,8 @@ Client-side only. No blocks change and nothing is needed on the server.
 | `spillDistance` | `6` | How far water slides over land, in blocks (0 to 9) |
 | `foam` | `1` | Amount of white water (0 to 2) |
 | `radius` | `44` | Distance around you that has waves (16 to 80) |
-| `splashes` | `true` | Droplets where waves hit walls |
+| `splashes` | `true` | Droplets where waves hit walls and feet |
+| `footsteps` | `true` | Foam around players' feet as they go through the waves |
 | `quietShore` | `true` | Mutes the game's own sand and water sounds within 16 blocks of the waves |
 
 ## Building
@@ -56,6 +59,9 @@ Client-side only. No blocks change and nothing is needed on the server.
 `./gradlew release` then keeps a copy in `releases` and never overwrites an old one.
 
 `./gradlew runWaveTest` (add `-Pshaders` for Iris) builds a test beach in the game and saves pictures of it.
+
+`bash src/offlinetest/run.sh` checks without the game that the waves never blink and that feet leave foam (first run
+`./gradlew testCommand` and `bash branding/tide/build.sh`).
 
 ## The page's pictures
 
@@ -70,6 +76,7 @@ bash branding/tide/build.sh          # the wave code, for the artwork
 python branding/tide/finish.py       # clips
 python branding/tide/paint.py --save # headers
 python branding/tide/icon.py --save  # icon
+python branding/capture/flicker.py branding/page/*.webp  # nothing may blink
 ```
 
 Footage filmed with [Complementary Reimagined](https://modrinth.com/shader/complementary-reimagined) by EminGT.
