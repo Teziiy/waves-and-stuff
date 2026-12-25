@@ -62,6 +62,14 @@ final class ShoreMap {
 		room = room();
 	}
 
+	/** Half-block cell at this place in the world, or -1 outside the map. */
+	int cellAt(double x, double z) {
+		int cx = (int) Math.floor((x - originX) * 2.0);
+		int cz = (int) Math.floor((z - originZ) * 2.0);
+		int row = n * 2;
+		return cx < 0 || cz < 0 || cx >= row || cz >= row ? -1 : cz * row + cx;
+	}
+
 	private float[] room() {
 		int row = n * 2;
 		float[] inland = new float[row * row];

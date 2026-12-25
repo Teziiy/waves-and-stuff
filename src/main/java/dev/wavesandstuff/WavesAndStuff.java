@@ -16,6 +16,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -39,6 +40,7 @@ public final class WavesAndStuff implements ClientModInitializer {
 	private final ShoreScanner scanner = new ShoreScanner(worker);
 	private final SurfRenderer renderer = new SurfRenderer();
 	private final RandomSource random = RandomSource.create();
+	private Feet feet = new Feet();
 	private Sea sea = new Sea();
 	private ClientLevel level;
 	private long ticks;
@@ -65,11 +67,22 @@ public final class WavesAndStuff implements ClientModInitializer {
 		return map != null && map.wavesNear(sound.getX(), sound.getZ(), 16);
 	}
 
+	/** Whether this player, on our own screen, is standing in a wave. Also asked by the server's thread, for its players. */
+	public static boolean inWave(Player player) {
+		WavesAndStuff mod = instance;
+		if (mod == null || mod.level == null || player.level() != mod.level || !Config.get().enabled || !Config.get().footsteps) {
+			return false;
+		}
+		SurfMask current = mod.mask;
+		return current != null && Feet.under(player, current, mod.renderer) != ShoreMap.NONE;
+	}
+
 	private void tick(Minecraft client) {
 		if (client.level != level) {
 			level = client.level;
 			scanner.reset();
 			sea = new Sea();
+			feet = new Feet();
 			building = null;
 			mask = null;
 		}
@@ -88,6 +101,7 @@ public final class WavesAndStuff implements ClientModInitializer {
 		if (config.splashes) {
 			splash();
 		}
+		feet.tick(level, ticks, mask, renderer, config, random);
 	}
 
 	private void submit(LevelSubmitContext context) {
@@ -115,7 +129,9 @@ public final class WavesAndStuff implements ClientModInitializer {
 		if (building == null && now - lastBuild > MASK_INTERVAL_NS) {
 			lastBuild = now;
 			Sea running = sea;
-			building = CompletableFuture.supplyAsync(() -> running.advance(map, time, camera.x, camera.z, config), worker);
+			float partial = client.isPaused() ? 1.0F : client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+			Wake wake = feet.now(level, partial, mask, renderer, config);
+			building = CompletableFuture.supplyAsync(() -> running.advance(map, time, camera.x, camera.z, config, wake), worker);
 		}
 		SurfMask current = mask;
 		// From below, the game's own surface lies in front of the swell and the two show through each other in

@@ -1,5 +1,10 @@
 package dev.wavesandstuff;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /** Owns the moving water: keeps the flow running, and hands it over when the map of the coast is refreshed. Worker thread only. */
 final class Sea {
 	/** How far the flow runs ahead of what is on screen, so there is always a next moment to blend towards. */
@@ -33,7 +38,14 @@ final class Sea {
 	float[] churn;
 	float[] damp;
 
-	SurfMask advance(ShoreMap next, double now, double camX, double camZ, Config config) {
+	/** How strongly water streams past each player's legs, eased so it never jumps. */
+	private final Map<Integer, Float> rush = new HashMap<>();
+	/** Foam carried off from someone standing in a current. */
+	private final List<Wake.Mark> trails = new ArrayList<>();
+	private double trailed;
+	private double parted;
+
+	SurfMask advance(ShoreMap next, double now, double camX, double camZ, Config config, Wake wake) {
 		if (next != map) {
 			change(next);
 		}
@@ -51,7 +63,42 @@ final class Sea {
 			kept[kept.length - 1] = capture(camX, camZ, config);
 			frames = kept;
 		}
-		return SurfMask.build(this, frames, camX, camZ, config);
+		return SurfMask.build(this, frames, camX, camZ, config, wake, part(wake, now), List.copyOf(trails), now);
+	}
+
+	/** Lets the current part around everyone standing in it. */
+	private float[] part(Wake wake, double now) {
+		boolean trail = now - trailed >= 0.1 || now < trailed;
+		float ease = 1.0F - (float) Math.exp(-Math.clamp(now - parted, 0.0, 0.2) * 9.0);
+		parted = now;
+		trails.removeIf(mark -> mark.gone(now) || mark.born() > now + 1.0);
+		rush.keySet().removeIf(id -> wake.bodies().stream().noneMatch(body -> body.id() == id));
+		float[] around = new float[wake.bodies().size()];
+		for (int k = 0; k < around.length; k++) {
+			Wake.Body body = wake.bodies().get(k);
+			int i = map.cellAt(body.x(), body.z());
+			float streamX = 0.0F;
+			float streamZ = 0.0F;
+			if (i >= water.row && water.kind[i] != Water.CLOSED && water.depth[i] > Water.DRY) {
+				streamX = (water.speedX[i - 1] + water.speedX[i]) * 0.5F;
+				streamZ = (water.speedZ[i - water.row] + water.speedZ[i]) * 0.5F;
+			}
+			// Someone on the move leaves steps behind instead.
+			float still = 1.0F - ShoreScanner.smooth(0.6F, 2.0F, (float) Math.hypot(body.speedX(), body.speedZ()));
+			float target = still * ShoreScanner.smooth(0.12F, 0.9F, (float) Math.hypot(streamX, streamZ));
+			float was = rush.getOrDefault(body.id(), 0.0F);
+			around[k] = was + (target - was) * ease;
+			rush.put(body.id(), around[k]);
+			if (trail && around[k] > 0.12F) {
+				float speed = Math.max(0.1F, (float) Math.hypot(streamX, streamZ));
+				trails.add(new Wake.Mark(body.x() + streamX / speed * 0.22, body.z() + streamZ / speed * 0.22, now, 0.25F + 0.45F * around[k],
+						Math.clamp(streamX, -2.0F, 2.0F), Math.clamp(streamZ, -2.0F, 2.0F)));
+			}
+		}
+		if (trail) {
+			trailed = now;
+		}
+		return around;
 	}
 
 	double time() {
@@ -60,9 +107,9 @@ final class Sea {
 
 	private void change(ShoreMap next) {
 		Water fresh = next.water();
+		int dx = map == null ? 0 : (next.originX - map.originX) * 2;
+		int dz = map == null ? 0 : (next.originZ - map.originZ) * 2;
 		if (map != null) {
-			int dx = (next.originX - map.originX) * 2;
-			int dz = (next.originZ - map.originZ) * 2;
 			fresh.adopt(water, dx, dz);
 			for (int i = 0; i < frames.length; i++) {
 				Frame f = frames[i];
@@ -70,17 +117,22 @@ final class Sea {
 				frames[i] = new Frame(f.time, shift(f.raised, next, dx, dz), shift(f.film, next, dx, dz));
 			}
 		}
+		// Often drawn again before the flow has taken its next step, so everything on screen has to come along.
+		// Starting these afresh made all the waves vanish for a frame.
+		foam = shift(foam, next, dx, dz);
+		wet = shift(wet, next, dx, dz);
+		peak = shift(peak, next, dx, dz);
+		churn = shift(churn, next, dx, dz);
+		damp = shift(damp, next, dx, dz);
 		map = next;
 		water = fresh;
-		foam = new float[next.m * next.m];
-		wet = new float[next.m * next.m];
-		peak = new float[next.m * next.m];
-		churn = new float[next.m * next.m];
-		damp = new float[next.m * next.m];
 	}
 
 	private float[] shift(float[] from, ShoreMap next, int dx, int dz) {
 		float[] to = new float[next.m * next.m];
+		if (from == null) {
+			return to;
+		}
 		for (int c : next.corners) {
 			int x = c % next.m + dx;
 			int z = c / next.m + dz;

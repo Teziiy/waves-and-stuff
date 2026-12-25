@@ -3,6 +3,7 @@
   "package": "dev.wavesandstuff.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "EntityMixin",
     "SoundEngineMixin"
   ],
   "injectors": {

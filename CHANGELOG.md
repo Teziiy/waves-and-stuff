@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+- The waves now react to you. Run through one and every step leaves a ring of foam and throws up droplets; stand still and the water parts white around your legs and trails off behind you. It works for every player you can see. Turn it off with `footsteps` in the settings.
+- Running through a wave no longer kicks up dry sand.
+- Fixed all the waves blinking out for a single frame now and then, whenever the mod took a fresh look at the shoreline.
+
 ## 1.3.6
 - Fixed the end of a wave stopping in a straight cut across the sand and then snapping back, where waves fade out near the edge of the world. It now ends in a curve down to the sea and slides back from there.
 

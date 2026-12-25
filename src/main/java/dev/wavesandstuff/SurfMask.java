@@ -1,6 +1,8 @@
 package dev.wavesandstuff;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Which 1/16-block pixels are wet or foamy at one instant. Built on a worker thread, drawn until the next
@@ -27,8 +29,11 @@ final class SurfMask {
 	final IntArrayList hits = new IntArrayList();
 	/** Recent heights, oldest first. */
 	final Sea.Frame[] frames;
+	/** Half-block cells mostly under water. */
+	final boolean[] wet;
 
-	private SurfMask(ShoreMap map, Sea.Frame[] frames, float[] dampness) {
+	private SurfMask(ShoreMap map, Sea.Frame[] frames, float[] dampness, boolean[] wet) {
+		this.wet = wet;
 		this.dampness = dampness;
 		this.map = map;
 		this.frames = frames;
@@ -55,16 +60,23 @@ final class SurfMask {
 		return rect >> 16 & 7;
 	}
 
-	static SurfMask build(Sea sea, Sea.Frame[] frames, double camX, double camZ, Config config) {
+	/**
+	 * @param rush how strongly the current parts around each of the wake's bodies
+	 * @param trails foam drifting away from them
+	 */
+	static SurfMask build(Sea sea, Sea.Frame[] frames, double camX, double camZ, Config config, Wake wake, float[] rush, List<Wake.Mark> trails, double now) {
 		ShoreMap map = sea.map;
 		Water water = sea.water;
-		SurfMask out = new SurfMask(map, frames, sea.damp.clone());
 		int row = map.n * 2;
+		boolean[] wetCell = new boolean[row * row];
+		SurfMask out = new SurfMask(map, frames, sea.damp.clone(), wetCell);
+		List<Wake.Mark> marks = new ArrayList<>(wake.marks());
+		marks.addAll(trails);
+		List<Wake.Mark> near = new ArrayList<>();
 		int m = map.m;
 		int[] order = nearestFirst(map, camX, camZ, config.radius);
 		byte[] wetPixels = new byte[PIXELS * PIXELS];
 		byte[] foamPixels = new byte[PIXELS * PIXELS];
-		boolean[] wetCell = new boolean[row * row];
 
 		for (int cell : order) {
 			int cx = cell % row;
@@ -85,7 +97,26 @@ final class SurfMask {
 			}
 			float f00 = sea.foam[c], f10 = sea.foam[c + 1], f01 = sea.foam[c + m], f11 = sea.foam[c + m + 1];
 			boolean foamy = Math.max(Math.max(f00, f10), Math.max(f01, f11)) * config.foam > 0.03F;
-			if (!land && !foamy) {
+			double midX = map.originX + cx * 0.5 + 0.25;
+			double midZ = map.originZ + cz * 0.5 + 0.25;
+			near.clear();
+			for (Wake.Mark mark : marks) {
+				double reach = mark.extent() + 0.36;
+				if (Math.abs(mark.x() - midX) < reach && Math.abs(mark.z() - midZ) < reach) {
+					near.add(mark);
+				}
+			}
+			Wake.Body body = null;
+			float parting = 0.0F;
+			for (int k = 0; k < rush.length; k++) {
+				Wake.Body b = wake.bodies().get(k);
+				if (rush[k] > parting && Math.abs(b.x() - midX) < 0.9 && Math.abs(b.z() - midZ) < 0.9) {
+					body = b;
+					parting = rush[k];
+				}
+			}
+			boolean stirred = body != null || !near.isEmpty();
+			if (!land && !foamy && !stirred) {
 				continue;
 			}
 			float c00 = sea.churn[c], c10 = sea.churn[c + 1], c01 = sea.churn[c + m], c11 = sea.churn[c + m + 1];
@@ -170,6 +201,15 @@ final class SurfMask {
 								foam = Math.clamp((int) Math.ceil((left - h) / left * 2.5F + 2.6F - dry), 1, 4);
 							}
 						}
+					}
+					if (soaked && stirred) {
+						double atX = (wx + 0.5) / 16.0;
+						double atZ = (wz + 0.5) / 16.0;
+						float feet = body == null ? 0.0F : Wake.collar(atX - body.x(), atZ - body.z(), parting);
+						for (int k = 0; k < near.size(); k++) {
+							feet = Math.max(feet, near.get(k).cover(atX, atZ, now));
+						}
+						cover = Math.max(cover, feet * Math.min(1.0F, config.foam));
 					}
 					if (soaked && cover > 0.03F) {
 						float thick = cover - froth(wx, wz, land ? wave : seed);

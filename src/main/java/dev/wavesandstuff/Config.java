@@ -20,8 +20,10 @@ public final class Config {
 	public float foam = 1.0F;
 	/** Radius around the player that gets waves, in blocks. */
 	public int radius = 44;
-	/** Droplets where waves hit walls. */
+	/** Droplets where waves hit walls and feet. */
 	public boolean splashes = true;
+	/** Foam around players' feet as they go through the waves. */
+	public boolean footsteps = true;
 	/** Silences the ground and water ambience Minecraft itself plays along the coast, which sounds like surf. */
 	public boolean quietShore = true;
 
