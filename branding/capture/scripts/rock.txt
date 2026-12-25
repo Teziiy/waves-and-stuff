@@ -1,0 +1,11 @@
+world 26
+cove
+cmd time set 5000
+cmd fill -44 62 63 -42 64 65 cobblestone
+cmd fill -43 65 64 -43 65 65 mossy_cobblestone
+cmd setblock -44 64 63 air
+cmd setblock -42 64 65 mossy_cobblestone
+cmd fill -45 63 66 -44 63 66 mossy_cobblestone
+wait 60
+phase 104
+shot rock 130 0.66667 -39.2,64.6,59.2,42,10,50

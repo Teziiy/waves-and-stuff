@@ -1,0 +1,21 @@
+# A time lapse: four ticks a frame, a step of the castle every five frames
+world 26
+cove
+cmd time set 2500
+wait 40
+phase 0
+at 4 cmd fill -45 63 70 -38 63 78 sand
+at 9 cmd fill -44 63 71 -39 63 77 smooth_sandstone
+at 14 cmd fill -45 64 70 -38 64 78 cut_sandstone
+at 19 cmd fill -44 64 71 -39 64 77 air
+at 24 cmd fill -45 63 70 -44 66 71 sandstone
+at 29 cmd fill -39 63 70 -38 66 71 sandstone
+at 34 cmd fill -45 63 77 -44 66 78 sandstone
+at 39 cmd fill -39 63 77 -38 66 78 sandstone
+at 44 cmd fill -43 63 73 -41 67 75 cut_sandstone
+at 49 cmd setblock -45 67 70 sandstone_wall
+at 54 cmd setblock -38 67 71 sandstone_wall
+at 59 cmd setblock -45 67 78 sandstone_wall
+at 64 cmd setblock -38 67 78 sandstone_wall
+at 69 cmd setblock -42 68 74 orange_banner
+shot build 130 4 -30.5,68.5,63,54,20,58 -31.5,67.5,65,50,18,58

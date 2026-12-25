@@ -1,0 +1,6 @@
+world 26
+cove
+cmd time set 5000
+wait 40
+phase 60
+shot pond 150 1.33333 -52,88,74,180,89,50

@@ -1,0 +1,8 @@
+# splashes off: against the low sun the game's droplets come out dark
+world 26
+cove
+config {"splashes":false}
+cmd time set 23600
+wait 40
+phase 60
+shot hero 150 1.33333 -48.5,64.0,58,-86,5,58 -47.8,64.3,61,-80,6,58

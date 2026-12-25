@@ -1,0 +1,8 @@
+# waveHeight 0.35, foam 0.5, spillDistance 2.5
+world 26
+cove
+cmd time set 5000
+config {"waveHeight":0.35,"foam":0.5,"spillDistance":2.5}
+wait 200
+phase 60
+shot calm 150 1.33333 -50,66.4,58,-70,15,60

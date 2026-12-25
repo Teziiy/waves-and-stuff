@@ -1,0 +1,9 @@
+world 26
+cove
+cmd time set 2500
+wait 40
+phase 90
+shot net 150 1.33333 -46.6,69.4,58.6,-90,88,50
+cmd time set 1200
+phase 134
+shot spill 130 0.66667 -47,64.2,66,-20,14,55

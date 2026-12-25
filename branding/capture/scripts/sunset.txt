@@ -1,0 +1,5 @@
+# A time lapse: eight ticks a frame, and the sun hurried along
+world 26
+cove
+clock 11600 13100
+shot lapse 90 8 -27,66.6,58,110,9,62

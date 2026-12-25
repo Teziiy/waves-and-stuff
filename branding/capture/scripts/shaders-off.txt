@@ -1,0 +1,6 @@
+# Shot with SHADERS=true and SHADERS=false from the same tick, so both show the very same wave
+world 26
+cove
+cmd time set 4000
+sync 1200
+shot shaders 150 1.33333 -50,66.4,60,-65,14,60

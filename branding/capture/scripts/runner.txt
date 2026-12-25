@@ -1,0 +1,16 @@
+world 26
+cove straight
+cmd gamemode survival @a
+cmd time set 1700
+third on
+cmd tp @a -42.6 63.1 48 0 0
+wait 40
+follow on
+phase 92
+at 0 look 0,0
+at 0 hold forward
+at 0 hold sprint
+at 104 release forward
+at 104 release sprint
+shot runner 104 1.33333 -4.4,1.35,3.6,-128,7,62
+follow off
