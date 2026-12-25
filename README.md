@@ -72,7 +72,8 @@ sneaking, swimming, standing still) and checks that the player is in exactly the
 
 ## The page's pictures
 
-[`MODRINTH.md`](MODRINTH.md) is the source of the Modrinth page. Its clips are filmed in the game by scripts in
+[`MODRINTH.md`](MODRINTH.md) is the source of the Modrinth page, and `python branding/curseforge.py` makes the CurseForge
+page, [`CURSEFORGE.html`](CURSEFORGE.html), from it. Its clips are filmed in the game by scripts in
 [`branding/capture`](branding/capture), then graded and framed by [`branding/tide`](branding/tide), which also draws the
 section headers and the icon with the mod's own wave code.
 
