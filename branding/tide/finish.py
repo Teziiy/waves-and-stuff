@@ -77,7 +77,9 @@ def build(name,c,only=None):
         if fade and i<fade: # the tail melts into the head, so the loop has no seam
             k=(i+1)/(fade+1); a=a*k+read(f[n+i])*(1-k)
         if B: # wipe between two takes of the very same wave
-            b=read(B[i],c.get('look2',look)); t=i/n; m=.5-.5*math.cos(2*math.pi*t); x=int(w*(.06+.88*m)); a[:,x:]=b[:,x:]; a[:,max(0,x-2):x+2]=1
+            b=read(B[i],c.get('look2',look)); t=i/n
+            if i<fade: k=(i+1)/(fade+1); b=b*k+read(B[n+i],c.get('look2',look))*(1-k)
+            m=.5-.5*math.cos(2*math.pi*t); x=int(w*(.06+.88*m)); a[:,x:]=b[:,x:]; a[:,max(0,x-2):x+2]=1
         a=np.dstack([a,np.ones((h,w),np.float32)]).astype(np.float32)
         if c.get('soft'): # small lettering needs a darker foot to stand on
             a[...,:3]*=1-.35*np.clip((np.linspace(0,1,h)[:,None,None]-.7)/.3,0,1)
