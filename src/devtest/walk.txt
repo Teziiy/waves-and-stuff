@@ -1,0 +1,68 @@
+# Movement, recorded with and without the mod by src/devtest/walk.sh
+world 26
+cove straight
+cmd gamemode survival @a
+cmd difficulty peaceful
+cmd time set 1700
+cmd tp @a -41.4 63 50 0 0
+wait 30
+at 0 look 0,0
+at 5 hold forward
+at 5 hold sprint
+at 170 release forward
+at 170 release sprint
+track sprint 190
+wait 5
+cmd tp @a -41.0 63 50 0 0
+wait 30
+at 0 look 0,0
+at 5 hold forward
+at 220 release forward
+track walk 240
+wait 5
+cmd tp @a -41.4 63 50 0 0
+wait 30
+at 0 look 0,0
+at 5 hold forward
+at 5 hold sprint
+at 5 hold jump
+at 170 release forward
+at 170 release sprint
+at 170 release jump
+track jump 190
+wait 5
+cmd tp @a -41.2 63 60 0 0
+wait 30
+at 0 look 0,0
+at 5 hold sneak
+at 5 hold forward
+at 200 release sneak
+at 200 release forward
+track sneak 220
+wait 5
+cmd tp @a -46 63 70 -90 0
+wait 30
+at 0 look -90,0
+at 5 hold forward
+at 200 release forward
+track swim 220
+wait 5
+cmd tp @a -28 62 70 90 0
+wait 30
+at 0 look 90,0
+at 5 hold forward
+at 5 hold jump
+at 200 release forward
+at 200 release jump
+track swimback 220
+wait 5
+cmd tp @a -41.0 63 70 -90 0
+wait 30
+at 0 look -90,0
+track stand 220
+wait 5
+cmd tp @a -38.5 62 70 -90 0
+wait 30
+at 0 look -90,0
+track standsea 220
+wait 5

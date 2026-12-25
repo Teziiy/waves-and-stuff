@@ -32,6 +32,7 @@ import net.minecraft.client.Options;
  * follow on|off              the camera rides along with the player, measured from their feet
  * clock FROM TO              the time of day runs during the next shot
  * at FRAME cmd|hold|release|look ...   something that happens during the next shot
+ * track NAME TICKS           writes down where the player is every tick, cues by tick; no pictures
  * shot NAME FRAMES TICKS_PER_FRAME x,y,z,yaw,pitch,fov [x,y,z,yaw,pitch,fov ...]
  * </pre>
  */
@@ -144,6 +145,11 @@ public final class Film {
 					case "follow" -> follow = rest.equals("on");
 					case "clock" -> clock = java.util.Arrays.stream(rest.split(" +")).mapToDouble(Double::parseDouble).toArray();
 					case "free" -> camera = null;
+					case "track" -> {
+						String[] v = rest.split(" +");
+						track(context, world, v[0], Integer.parseInt(v[1]), cues);
+						cues.clear();
+					}
 					case "shot" -> {
 						shoot(context, world, rest.split(" +"), cues);
 						cues.clear();
@@ -214,6 +220,38 @@ public final class Film {
 		}
 		System.out.println("FILM_TICKS " + name + ": " + frames + " frames, meant " + (int) ((frames - 1) * step) + ", took " + (clock(context) - began));
 		clock = null;
+	}
+
+	/** Position to the last bit, speed, and whether the legs are in a wave. Also runs without the mod, to compare. */
+	private static void track(ClientGameTestContext context, TestSingleplayerContext world, String name, int ticks, List<Cue> cues) {
+		List<String> out = new ArrayList<>();
+		int[] waves = new int[1];
+		for (int i = 0; i < ticks; i++) {
+			for (Cue cue : cues) {
+				if (cue.frame == i) {
+					act(context, world, cue.what);
+				}
+			}
+			context.waitTick();
+			context.runOnClient(client -> {
+				var at = client.player.position();
+				var speed = client.player.getDeltaMovement();
+				boolean in = false;
+				try {
+					in = (Boolean) Class.forName("dev.wavesandstuff.WavesAndStuff").getMethod("inWave", net.minecraft.world.entity.player.Player.class).invoke(null, client.player);
+				} catch (ReflectiveOperationException e) {
+					// Switched off for this run
+				}
+				waves[0] += in ? 1 : 0;
+				out.add(at.x + " " + at.y + " " + at.z + " " + speed.x + " " + speed.y + " " + speed.z);
+			});
+		}
+		try {
+			Files.write(FabricLoader.getInstance().getGameDir().resolve("track_" + name + ".txt"), out);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		System.out.println("FILM_TRACK " + name + " " + ticks + " ticks, in a wave for " + waves[0] + ", ended at " + out.getLast());
 	}
 
 	/**
