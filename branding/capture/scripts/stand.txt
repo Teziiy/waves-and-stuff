@@ -1,0 +1,10 @@
+# Standing still while a wave comes in, breaks round the legs and drains
+world 26
+cove straight
+cmd gamemode survival @a
+cmd time set 1700
+third on
+cmd tp @a -41.6 63.1 70 -75 10
+wait 60
+phase 92
+shot stand 150 1.33333 -43.9,65.1,72.4,-137,30,50

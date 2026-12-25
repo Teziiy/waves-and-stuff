@@ -10,7 +10,6 @@ phase 92
 at 0 look 0,0
 at 0 hold forward
 at 0 hold sprint
-at 104 release forward
-at 104 release sprint
-shot runner 104 1.33333 -4.4,1.35,3.6,-128,7,62
+# Four pictures for every one shown, merged for motion blur
+shot runner 448 0.333333 -4.4,1.35,3.6,-128,7,62
 follow off

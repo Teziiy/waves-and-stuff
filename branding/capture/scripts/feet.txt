@@ -1,0 +1,16 @@
+# Running through a wave, close behind the player's heels, at half speed
+world 26
+cove straight
+cmd gamemode survival @a
+cmd time set 1700
+third on
+cmd tp @a -41.4 63.1 52 0 0
+wait 40
+follow on
+phase 160
+at 0 look 0,0
+at 0 hold forward
+at 0 hold sprint
+# Four pictures for every one shown, merged into one: without that motion blur the ground strobes
+shot feet 600 0.166667 -1.9,1.35,-3.0,-33,17,50
+follow off

@@ -66,9 +66,11 @@ def sequence(c):
     return f
 def build(name,c,only=None):
     # Real time is 1.3333 ticks a frame at 67 ms. Slow motion: 0.6667, half speed
-    size=c['size']; w,h=size; f=sequence(c); step=c.get('step',1); f=f[::step]; fade=c.get('fade',0); n=len(f)-fade
+    size=c['size']; w,h=size; f=sequence(c); step=c.get('step',1); f=f[::step]; blur=c.get('blur',1); f=[f[i:i+blur] for i in range(0,len(f),blur)]; fade=c.get('fade',0); n=len(f)-fade
     look=c.get('look',{}); cr=c.get('crop',{}); B=c.get('second') and sequence(dict(src=c['second']))[::step]
-    def read(p,l=look): return grade(np.asarray(crop(Image.open(p).convert('RGB'),size,**cr),np.float32)/255,l)
+    def read(p,l=look): # the shutter stays open for three quarters of the time
+        p=[p] if isinstance(p,str) else p[:max(1,len(p)*3//4)]
+        return grade(sum((np.asarray(crop(Image.open(q).convert('RGB'),size,**cr),np.float32)/255)**2.2 for q in p).__truediv__(len(p))**(1/2.2),l)
     labels=[]
     if c.get('title'): l=label(c['title'],c.get('scale',4),(255,253,244)); labels.append((l,22,h-22-l.shape[0]))
     if c.get('badge'): l=label(c['badge'],max(2,c.get('scale',4)-1),(255,144,64)); labels.append((l,22 if c.get('left') else w-22-l.shape[1],22))
@@ -96,10 +98,11 @@ if __name__=='__main__':
     for name in names:
         c=CLIPS[name]
         if sheet:
-            n=len(sequence(c)[::c.get('step',1)])-c.get('fade',0); im,_=build(name,c,[int(n*k/6) for k in range(6)])
+            n=len(sequence(c)[::c.get('step',1)])//c.get('blur',1)-c.get('fade',0); im,_=build(name,c,[int(n*k/6) for k in range(6)])
             w,h=c['size']; k=640/w; s=Image.new('RGB',(1920,int(h*k)*2),(24,26,30))
             for i,m in enumerate(im): m=m.resize((640,int(h*k))); s.paste(m,(i%3*640,i//3*int(h*k)),m)
             s.save(f'run-test/film/clip_{name}.png'); continue
         im,n=build(name,c); o=f'branding/page/{name}.webp'; os.makedirs('branding/page',exist_ok=True)
-        ms=c.get('ms',67); im[0].save(o,save_all=True,append_images=im[1:],duration=ms,loop=0,quality=c.get('q',50),method=4,minimize_size=False,allow_mixed=False,alpha_quality=60)
+        # Every frame in full (kmax=1). Left to itself the encoder skips small changes and catches up every fifth frame: a pulse
+        ms=c.get('ms',67); im[0].save(o,save_all=True,append_images=im[1:],duration=ms,loop=0,quality=c.get('q',50),method=6,minimize_size=False,allow_mixed=False,kmin=0,kmax=1,alpha_quality=60)
         print(name,n,'frames',os.path.getsize(o)//1024,'KB',flush=True)

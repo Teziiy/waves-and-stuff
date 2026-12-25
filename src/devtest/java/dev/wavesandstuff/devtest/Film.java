@@ -207,12 +207,38 @@ public final class Film {
 				});
 				camera = at;
 			}
+			settle(context);
 			still = true;
 			context.takeScreenshot(TestScreenshotOptions.of("%04d".formatted(i)).disableCounterPrefix().withDeltaTicks((float) (t - done)).withDestinationDir(folder));
 			still = false;
 		}
 		System.out.println("FILM_TICKS " + name + ": " + frames + " frames, meant " + (int) ((frames - 1) * step) + ", took " + (clock(context) - began));
 		clock = null;
+	}
+
+	/**
+	 * The waves are worked out beside the game, a frame ahead. Waits for that, or now and then a picture would show the
+	 * same water as the one before it, and the next would jump.
+	 */
+	private static void settle(ClientGameTestContext context) {
+		context.runOnClient(client -> {
+			try {
+				Class<?> mod = Class.forName("dev.wavesandstuff.WavesAndStuff");
+				var instance = mod.getDeclaredField("instance");
+				var building = mod.getDeclaredField("building");
+				var last = mod.getDeclaredField("lastBuild");
+				instance.setAccessible(true);
+				building.setAccessible(true);
+				last.setAccessible(true);
+				Object it = instance.get(null);
+				if (building.get(it) instanceof java.util.concurrent.CompletableFuture<?> job) {
+					job.join();
+				}
+				last.set(it, 0L);
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
+			}
+		});
 	}
 
 	/** Waits for this moment on the mod's own clock, so two runs show the very same waves. */

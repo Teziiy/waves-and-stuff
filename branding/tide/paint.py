@@ -106,6 +106,7 @@ def beach(text,wide=54,lines=11,at=2,sea=8,wave=0.7,seed=1):
 
 HEADERS={ # name: (text, a material for each letter in turn)
  'roll':('LOW TIDE',['teal','teal','teal','teal','gold','gold','gold','gold']),
+ 'feet':('AT YOUR FEET',['gold']*8+['foam']*4),
  'hit':('HIT & FOAM',['brick','brick','brick','brick','gold','foam','foam','foam','foam','foam']),
  'build':('BUILD ON IT',['castle','castle','castle','castle','castle','castle','coral']),
  'ocean':('OCEAN ONLY',['teal']*5+['foam']+['pond']*4),
@@ -125,7 +126,8 @@ def make(name,frames=None,n=90):
         for i,(ch,x,w) in enumerate(sp):
             if x<=c-x0<x+w: return material(m[i%len(m)],7+(r*31+c*17)%5)
         return material(m[0])
-    cells,swell=simulate(name,rows,n+8,9.0/n,6.4,['spillDistance=9','waveHeight=0.9'])
+    # The loop is joined while the sea is quiet, just before a wave: blending two waves' foam would flicker
+    cells,swell=simulate(name,rows,n+8,9.0/n,5.2,['spillDistance=9','waveHeight=0.9'])
     mask=Image.fromarray(shape(*SIZE)); out=[]
     for i in (range(n) if frames is None else frames):
         a=paint(cells[i],swell[i],rows,mats,i*2*math.pi/n*2)
@@ -137,8 +139,8 @@ if __name__=='__main__':
     save='--save' in sys.argv; names=[a for a in sys.argv[1:] if a[0]!='-'] or list(HEADERS)
     for name in names:
         if save:
-            n=90; fr=make(name,n=n); os.makedirs('branding/page',exist_ok=True); o=f'branding/page/head-{name}.webp'
-            fr[0].save(o,save_all=True,append_images=fr[1:],duration=9000//n,loop=0,quality=45,method=4,alpha_quality=50); print(name,os.path.getsize(o)//1024,'KB',flush=True)
+            n=120; fr=make(name,n=n); os.makedirs('branding/page',exist_ok=True); o=f'branding/page/head-{name}.webp'
+            fr[0].save(o,save_all=True,append_images=fr[1:],duration=9000//n,loop=0,quality=28,kmin=0,kmax=1,method=6,alpha_quality=50); print(name,os.path.getsize(o)//1024,'KB',flush=True)
         else:
             fr=make(name,[30,70,82,2]); s=Image.new('RGB',(1072,224),(13,17,23))
             for i,im in enumerate(fr): im=im.resize((534,110),Image.LANCZOS); s.paste(im,((i%2)*538,i//2*113),im)
