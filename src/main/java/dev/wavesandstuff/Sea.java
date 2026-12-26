@@ -1,5 +1,7 @@
 package dev.wavesandstuff;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -42,10 +44,18 @@ final class Sea {
 	private final Map<Integer, Float> rush = new HashMap<>();
 	/** Foam carried off from someone standing in a current. */
 	private final List<Wake.Mark> trails = new ArrayList<>();
+	/** Pixels for Water & Stuff. One set is on screen while the next is painted, and a third may still be on its way out. */
+	private final ByteBuffer[] canvases = new ByteBuffer[3];
+	private long painted;
 	private double trailed;
 	private double parted;
 
 	SurfMask advance(ShoreMap next, double now, double camX, double camZ, Config config, Wake wake) {
+		return advance(next, now, camX, camZ, config, wake, false);
+	}
+
+	/** @param paint whether Water & Stuff will draw the result, which wants pixels rather than rectangles */
+	SurfMask advance(ShoreMap next, double now, double camX, double camZ, Config config, Wake wake, boolean paint) {
 		if (next != map) {
 			change(next);
 		}
@@ -63,7 +73,18 @@ final class Sea {
 			kept[kept.length - 1] = capture(camX, camZ, config);
 			frames = kept;
 		}
-		return SurfMask.build(this, frames, camX, camZ, config, wake, part(wake, now), List.copyOf(trails), now);
+		SurfMask mask = SurfMask.build(this, frames, camX, camZ, config, wake, part(wake, now), List.copyOf(trails), now, paint ? canvas() : null);
+		mask.stamp = painted;
+		return mask;
+	}
+
+	private ByteBuffer canvas() {
+		int size = map.n * 16;
+		int next = (int) (++painted % canvases.length);
+		if (canvases[next] == null || canvases[next].capacity() != size * size) {
+			canvases[next] = ByteBuffer.allocateDirect(size * size).order(ByteOrder.nativeOrder());
+		}
+		return canvases[next];
 	}
 
 	/** Lets the current part around everyone standing in it. */

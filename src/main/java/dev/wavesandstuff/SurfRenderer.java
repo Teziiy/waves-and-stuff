@@ -50,6 +50,8 @@ final class SurfRenderer {
 	private Matrix4f pose;
 	private VertexConsumer out;
 	private TextureAtlasSprite sprite;
+	/** Where the water goes when Water & Stuff draws it, else null. */
+	private WaterCompat.Shore shore;
 	private double camX;
 	private double camY;
 	private double camZ;
@@ -325,8 +327,100 @@ final class SurfRenderer {
 		IrisCompat.endBlock(buffer);
 	}
 
+	/** Hands this frame's waves to Water & Stuff, which draws them as part of the sea. */
+	void describe(WaterCompat.Shore shore, SurfMask mask) {
+		if (mask.map != map || mask.pixels == null) {
+			return;
+		}
+		shore.sea(map.originX, map.originZ, map.m, top, still(), map.shore);
+		shore.pixels(map.n, mask.pixels, mask.stamp);
+		this.shore = shore;
+		shaders = false;
+		lean = 1.0F;
+		alpha = 0;
+		triangles = true;
+		for (int i = 0; i < mask.sheet.size(); i += 2) {
+			int cell = mask.sheet.getInt(i);
+			if (!hidden(cell)) {
+				load(cell, false);
+				java.util.Arrays.fill(shade, map.color[map.blockOfCell(cell)]);
+				rect(cell, 0, 0, SurfMask.PIXELS, SurfMask.PIXELS, 0.0F);
+			}
+		}
+		alpha = 255;
+		for (int i = 0; i < mask.edges.size(); i += 2) {
+			if (!hidden(mask.edges.getInt(i))) {
+				lip(mask.edges.getInt(i), mask.edges.getInt(i + 1));
+			}
+		}
+		this.shore = null;
+	}
+
+	/**
+	 * Closes the step between water on a block and the water below it. The sea is drawn by Water & Stuff on a grid of its
+	 * own, so its height at the edge never matches ours exactly: reach well below it, where the sea hides the rest.
+	 */
+	private void lip(int cell, int flags) {
+		int row = map.n * 2;
+		boolean alongZ = (flags & 1) == 0;
+		boolean fromA = (flags & 2) != 0;
+		int next = alongZ ? cell + 1 : cell + row;
+		int high = map.blockOfCell(fromA ? cell : next);
+		int low = map.blockOfCell(fromA ? next : cell);
+		int c0 = corner(cell) + (alongZ ? 1 : map.m);
+		int c1 = c0 + (alongZ ? map.m : 1);
+		float t0 = (flags >> 4 & 15) / (float) SurfMask.PIXELS;
+		float t1 = (flags >> 8 & 15) / (float) SurfMask.PIXELS;
+		float high0 = surface(high, c0) + (surface(high, c1) - surface(high, c0)) * t0;
+		float high1 = surface(high, c0) + (surface(high, c1) - surface(high, c0)) * t1;
+		boolean sea = map.type[low] == ShoreMap.WATER;
+		float below = sea ? Math.min(map.base[low], Math.min(surface(low, c0), surface(low, c1))) - 0.12F : Math.min(high0, high1);
+		if (!sea) {
+			below = Math.min(below, Math.min(surface(low, c0), surface(low, c1)));
+		}
+		light = map.light[high];
+		int color = map.color[high];
+		double out = fromA ? 0.004 : -0.004;
+		// Back over the top of the block as well, or the very edge shows from close up.
+		double in = fromA ? -0.012 : 0.012;
+		double edge = alongZ ? map.originX + (cell % row + 1) * 0.5 : map.originZ + (cell / row + 1) * 0.5;
+		double along = alongZ ? map.originZ + cell / row * 0.5 : map.originX + cell % row * 0.5;
+		strip(alongZ, edge + in, along + t0 * 0.5, along + t1 * 0.5, high0, high1, edge + out, high0, high1, color, 0.0F);
+		strip(alongZ, edge + out, along + t0 * 0.5, along + t1 * 0.5, high0, high1, edge + out, below, below, color, fromA ? 0.12F : -0.12F);
+	}
+
+	private void strip(boolean alongZ, double acrossA, double from, double to, float a0, float a1, double acrossB, float b0, float b1, int color, float tilt) {
+		float nx = alongZ ? tilt : 0.0F;
+		float nz = alongZ ? 0.0F : tilt;
+		for (int i = 0; i < 6; i++) {
+			boolean b = i == 1 || i == 2 || i == 4;
+			boolean end = i == 2 || i == 4 || i == 5;
+			double across = b ? acrossB : acrossA;
+			double along = end ? to : from;
+			vertex(alongZ ? across : along, b ? end ? b1 : b0 : end ? a1 : a0, alongZ ? along : across, 0.0F, 0.0F, color, nx, nz, 1.0F);
+		}
+	}
+
+	/** Height of the still sea at each corner, over land too where it reaches that far, NaN beyond. */
+	private float[] still() {
+		if (stillMap != map) {
+			stillMap = map;
+			still = new float[map.m * map.m];
+			java.util.Arrays.fill(still, Float.NaN);
+			for (int c : map.corners) {
+				int x = Math.min(c % map.m / 2, map.n - 1);
+				int z = Math.min(c / map.m / 2, map.n - 1);
+				still[c] = onSea[c] ? rest[c] : map.base[z * map.n + x];
+			}
+		}
+		return still;
+	}
+
+	private ShoreMap stillMap;
+	private float[] still;
+
 	/** Ground darkened by water that has been over it. */
-	void damp(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlas atlas, SurfMask mask, boolean shaders) {
+	void damp(PoseStack.Pose pose, VertexConsumer buffer, TextureAtlas atlas, SurfMask mask, boolean shaders, boolean flat) {
 		if (mask.map != map) {
 			return;
 		}
@@ -344,7 +438,7 @@ final class SurfRenderer {
 			int x = cell % row;
 			int z = cell / row;
 			light = map.light[block];
-			float height = map.ground[block] + DAMP_LIFT;
+			float height = map.ground[block] + (flat ? 0.0F : DAMP_LIFT);
 			dampPoint(mask.dampness[c], x, z, height);
 			dampPoint(mask.dampness[c + 2 * m], x, z + 2, height);
 			dampPoint(mask.dampness[c + 2 * m + 2], x + 2, z + 2, height);
@@ -428,6 +522,10 @@ final class SurfRenderer {
 	}
 
 	private void vertex(double x, double height, double z, float u, float v, int color, float normalX, float normalZ, float normalY) {
+		if (shore != null) {
+			shore.film((float) (x - camX), (float) (height - camY), (float) (z - camZ), normalX, normalZ, color, light, alpha == 255);
+			return;
+		}
 		out.addVertex(pose, (float) (x - camX), (float) (height - camY), (float) (z - camZ))
 				.setColor(alpha << 24 | color)
 				.setUv(sprite.getU(u), sprite.getV(v))

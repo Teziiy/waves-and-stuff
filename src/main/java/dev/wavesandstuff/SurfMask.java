@@ -1,6 +1,7 @@
 package dev.wavesandstuff;
 
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,6 +30,13 @@ final class SurfMask {
 	final IntArrayList hits = new IntArrayList();
 	/** Recent heights, oldest first. */
 	final Sea.Frame[] frames;
+	/**
+	 * For Water & Stuff instead of the rectangles: every pixel of the map, 0 dry, 128 water, up to 255 for thick foam.
+	 * Null when that mod is not drawing the waves.
+	 */
+	ByteBuffer pixels;
+	/** Different for every set of pixels. */
+	long stamp;
 	/** Half-block cells mostly under water. */
 	final boolean[] wet;
 
@@ -63,8 +71,9 @@ final class SurfMask {
 	/**
 	 * @param rush how strongly the current parts around each of the wake's bodies
 	 * @param trails foam drifting away from them
+	 * @param canvas where to paint every pixel for Water & Stuff, or null to make rectangles
 	 */
-	static SurfMask build(Sea sea, Sea.Frame[] frames, double camX, double camZ, Config config, Wake wake, float[] rush, List<Wake.Mark> trails, double now) {
+	static SurfMask build(Sea sea, Sea.Frame[] frames, double camX, double camZ, Config config, Wake wake, float[] rush, List<Wake.Mark> trails, double now, ByteBuffer canvas) {
 		ShoreMap map = sea.map;
 		Water water = sea.water;
 		int row = map.n * 2;
@@ -78,6 +87,14 @@ final class SurfMask {
 		int[] order = nearestFirst(map, camX, camZ, config.radius);
 		byte[] wetPixels = new byte[PIXELS * PIXELS];
 		byte[] foamPixels = new byte[PIXELS * PIXELS];
+		byte[] softPixels = new byte[PIXELS * PIXELS];
+		int across = row * PIXELS;
+		if (canvas != null) {
+			out.pixels = canvas;
+			for (int i = 0; i < canvas.capacity(); i += 8) {
+				canvas.putLong(i, 0L);
+			}
+		}
 
 		for (int cell : order) {
 			int cx = cell % row;
@@ -126,6 +143,11 @@ final class SurfMask {
 				h11 = raised[c + m + 1];
 				stirred = Surf.passing(Math.max(Math.max(h00, h10), Math.max(h01, h11)), config.waveHeight) > 0.0F;
 			}
+			if (canvas != null && !land) {
+				for (int pz = 0; pz < PIXELS; pz++) {
+					canvas.putLong((cz * PIXELS + pz) * across + cx * PIXELS, 0x8080808080808080L);
+				}
+			}
 			if (!land && !foamy && !stirred) {
 				continue;
 			}
@@ -172,6 +194,7 @@ final class SurfMask {
 					int foam = 0;
 					float cover = foamy ? bilinear(f00, f10, f01, f11, fx, fz) * config.foam : 0.0F;
 					boolean soaked = true;
+					float bubbles = 0.0F;
 					if (land) {
 						float age = bilinear(w00, w10, w01, w11, fx, fz);
 						float inland = -bilinear(s00, s10, s01, s11, fx, fz);
@@ -226,16 +249,33 @@ final class SurfMask {
 					}
 					if (soaked && cover > 0.03F) {
 						float thick = cover - froth(wx, wz, land ? wave : seed);
+						// Water & Stuff rounds the pixels off, so it wants to know how thick, not just whether.
+						bubbles = Math.clamp((thick + 0.08F) * 3.2F, 0.0F, 1.0F);
 						if (thick > 0.0F) {
 							// Thin at the edges of a patch, solid within.
 							foam = thick > 0.06F ? 4 : 2;
 						}
+					}
+					if (canvas != null) {
+						softPixels[i] = (byte) (soaked ? 128 + (int) (127.0F * bubbles) : 0);
 					}
 					if (foam > 0) {
 						foamPixels[i] = (byte) foam;
 						white++;
 					}
 				}
+			}
+			if (canvas != null) {
+				for (int pz = 0; pz < PIXELS; pz++) {
+					canvas.put((cz * PIXELS + pz) * across + cx * PIXELS, softPixels, pz * PIXELS, PIXELS);
+				}
+				if (wet > 0) {
+					// The whole cell; the pixels cut it out.
+					out.sheet.add(cell);
+					out.sheet.add(PIXELS << 8 | PIXELS << 12);
+				}
+				wetCell[cell] |= wet > PIXELS * PIXELS / 2;
+				continue;
 			}
 			if (wet > 0) {
 				rects(out.sheet, cell, wetPixels, wet);
@@ -260,7 +300,42 @@ final class SurfMask {
 		return out;
 	}
 
+	/** For Water & Stuff: which stretch of a block's edge has water on it, on the land side, down to the pixel. */
+	private static void lip(SurfMask out, ShoreMap map, int a, int b, int side) {
+		int ba = map.blockOfCell(a);
+		int bb = map.blockOfCell(b);
+		boolean landA = map.type[ba] == ShoreMap.LAND;
+		boolean landB = map.type[bb] == ShoreMap.LAND;
+		if (!landA && !landB || !ok(map.type[ba]) || !ok(map.type[bb]) || landA && landB && Math.abs(map.ground[ba] - map.ground[bb]) < 0.01F) {
+			return;
+		}
+		// Water hangs over the edge from the higher side.
+		boolean fromA = landA && (!landB || map.ground[ba] > map.ground[bb]);
+		int cell = fromA ? a : b;
+		int row = map.n * 2;
+		int across = row * PIXELS;
+		int near = fromA ? PIXELS - 1 : 0;
+		int first = PIXELS;
+		int last = -1;
+		for (int p = 0; p < PIXELS; p++) {
+			int px = cell % row * PIXELS + (side == 0 ? near : p);
+			int pz = cell / row * PIXELS + (side == 0 ? p : near);
+			if (out.pixels.get(pz * across + px) != 0) {
+				first = Math.min(first, p);
+				last = p;
+			}
+		}
+		if (last >= 0) {
+			out.edges.add(a);
+			out.edges.add(side | (fromA ? 2 : 4) | first << 4 | (last + 1) << 8);
+		}
+	}
+
 	private static void edge(SurfMask out, ShoreMap map, boolean[] wet, int a, int b, int side) {
+		if (out.pixels != null) {
+			lip(out, map, a, b, side);
+			return;
+		}
 		if (!wet[a] && !wet[b]) {
 			return;
 		}

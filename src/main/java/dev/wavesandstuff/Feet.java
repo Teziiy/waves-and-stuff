@@ -136,6 +136,11 @@ final class Feet {
 			double out = spread * (0.4 + 0.6 * random.nextDouble());
 			// The game throws this droplet out low when it is given a direction, and high up when it is not. Some of each.
 			boolean low = i % 2 == 0;
+			if (WaterCompat.active()) {
+				WaterCompat.droplet(x + Math.cos(angle) * 0.16, y, z + Math.sin(angle) * 0.16, (toX + Math.cos(angle) * out) * (low ? 20.0 : 6.0),
+						low ? 1.6 + random.nextDouble() : 2.0 + random.nextDouble() * 2.4, (toZ + Math.sin(angle) * out) * (low ? 20.0 : 6.0));
+				continue;
+			}
 			level.addParticle(ParticleTypes.SPLASH, x + Math.cos(angle) * 0.16, y, z + Math.sin(angle) * 0.16,
 					low ? toX + Math.cos(angle) * out : 0.0, low ? 0.0 : 0.1, low ? toZ + Math.sin(angle) * out : 0.0);
 		}

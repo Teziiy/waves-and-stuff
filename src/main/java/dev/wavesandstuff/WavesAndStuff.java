@@ -10,6 +10,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.SubmitNodeCollection;
+import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.particles.ParticleTypes;
@@ -46,6 +48,8 @@ public final class WavesAndStuff implements ClientModInitializer {
 	private long ticks;
 	private CompletableFuture<SurfMask> building;
 	private SurfMask mask;
+	/** The waves Water & Stuff will draw this frame. */
+	private SurfMask shown;
 	private long lastBuild;
 
 	@Override
@@ -53,6 +57,7 @@ public final class WavesAndStuff implements ClientModInitializer {
 		instance = this;
 		Config.reloadIfChanged();
 		SurfPipelines.init();
+		WaterCompat.init(this::describe);
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 		LevelRenderEvents.COLLECT_SUBMITS.register(this::submit);
 	}
@@ -131,12 +136,15 @@ public final class WavesAndStuff implements ClientModInitializer {
 			Sea running = sea;
 			float partial = client.isPaused() ? 1.0F : client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 			Wake wake = feet.now(level, partial, mask, renderer, config);
-			building = CompletableFuture.supplyAsync(() -> running.advance(map, time, camera.x, camera.z, config, wake), worker);
+			boolean paint = WaterCompat.active();
+			building = CompletableFuture.supplyAsync(() -> running.advance(map, time, camera.x, camera.z, config, wake, paint), worker);
 		}
 		SurfMask current = mask;
+		shown = null;
+		boolean merged = current != null && current.pixels != null;
 		// From below, the game's own surface lies in front of the swell and the two show through each other in
 		// hard-edged patches, with foam as dark blotches. Underwater only the normal surface is shown.
-		if (current == null || context.levelState().cameraRenderState.fogType == FogType.WATER) {
+		if (current == null || !merged && context.levelState().cameraRenderState.fogType == FogType.WATER) {
 			return;
 		}
 
@@ -146,14 +154,32 @@ public final class WavesAndStuff implements ClientModInitializer {
 		TextureAtlas atlas = client.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
 		var collector = context.submitNodeCollector();
 		if (!current.damp.isEmpty()) {
-			collector.submitCustomGeometry(context.poseStack(), SurfPipelines.DAMP,
-					(pose, buffer) -> renderer.damp(pose, buffer, atlas, current, shaders));
+			if (merged && collector.order(0) instanceof SubmitNodeCollection nodes) {
+				// Among the solid things, though it blends: Water & Stuff looks through its water at what is there by then.
+				nodes.solid.submit(new CustomFeatureRenderer.Submit(context.poseStack().last().copy(), SurfPipelines.FLAT_DAMP,
+						(pose, buffer) -> renderer.damp(pose, buffer, atlas, current, false, true)));
+			} else {
+				collector.submitCustomGeometry(context.poseStack(), SurfPipelines.DAMP,
+						(pose, buffer) -> renderer.damp(pose, buffer, atlas, current, shaders, false));
+			}
+		}
+		if (merged) {
+			shown = current;
+			return;
 		}
 		collector.submitCustomGeometry(context.poseStack(), SurfPipelines.WATER,
 				(pose, buffer) -> renderer.water(pose, buffer, atlas, current, shaders, layered));
 		if (!current.foam.isEmpty()) {
 			collector.submitCustomGeometry(context.poseStack(), shaders ? SurfPipelines.SOLID_FOAM : SurfPipelines.FOAM,
 					(pose, buffer) -> renderer.foam(pose, buffer, atlas, current, shaders));
+		}
+	}
+
+	/** Water & Stuff is about to draw the sea and asks for the waves in it. */
+	private void describe(WaterCompat.Shore shore) {
+		if (shown != null) {
+			renderer.describe(shore, shown);
+			shown = null;
 		}
 	}
 
@@ -169,6 +195,11 @@ public final class WavesAndStuff implements ClientModInitializer {
 			int cell = current.hits.getInt(random.nextInt(current.hits.size()));
 			int block = map.blockOfCell(cell);
 			float up = map.type[block] == ShoreMap.WATER ? map.base[block] + renderer.raisedAt(map, cell) : map.ground[block];
+			if (WaterCompat.active()) {
+				WaterCompat.droplet(map.originX + (cell % row + random.nextDouble()) * 0.5, up + 0.1, map.originZ + (cell / row + random.nextDouble()) * 0.5,
+						random.nextDouble() - 0.5, 1.8 + random.nextDouble() * 2.6, random.nextDouble() - 0.5);
+				continue;
+			}
 			level.addParticle(ParticleTypes.SPLASH, map.originX + (cell % row + random.nextDouble()) * 0.5, up + 0.1,
 					map.originZ + (cell / row + random.nextDouble()) * 0.5, 0.0, 0.12 + random.nextDouble() * 0.1, 0.0);
 		}

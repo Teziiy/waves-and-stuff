@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.0
+- Works together with Water & Stuff. When that mod draws the game's water, it now draws the waves too, so they are part of the same sea: same color, reflections and soft foam. Splashes become its droplets. Nothing changes without it, or while it is switched off.
+
 ## 1.4.1
 - Foam from players now stays on the waves. Walking, swimming or landing in flat sea between waves, in the open ocean or in a river no longer leaves any.
 

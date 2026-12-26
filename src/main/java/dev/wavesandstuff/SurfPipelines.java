@@ -25,6 +25,15 @@ import net.minecraft.resources.Identifier;
 final class SurfPipelines {
 	private static final RenderPipeline WATER_PIPELINE = blended("water", PrimitiveTopology.TRIANGLES, null);
 	private static final RenderPipeline DAMP_PIPELINE = blended("damp", PrimitiveTopology.QUADS, null);
+	/**
+	 * Lies exactly on the ground. Lifted, it would leave a bright dry line along block edges, which Water & Stuff's clear
+	 * water does not hide. The bias keeps it in front of the block it lies on.
+	 */
+	private static final RenderPipeline FLAT_DAMP_PIPELINE = base("flat_damp", PrimitiveTopology.QUADS)
+			.withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+			.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+			.withDepthStencilState(new DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false, 1.0F, 10.0F))
+			.build();
 	private static final RenderPipeline FOAM_PIPELINE = blended("foam", PrimitiveTopology.QUADS, null);
 	private static final RenderPipeline SOLID_FOAM_PIPELINE = base("solid_foam", PrimitiveTopology.QUADS)
 			.withBindGroupLayout(BindGroupLayouts.SAMPLER2)
@@ -34,6 +43,8 @@ final class SurfPipelines {
 			.build();
 
 	static final RenderType DAMP = RenderType.create("waves_and_stuff_damp", textured(RenderSetup.builder(staged("damp", DAMP_PIPELINE))));
+	/** For Water & Stuff: always drawn before the water, so the wet ground is seen through it. */
+	static final RenderType FLAT_DAMP = RenderType.create("waves_and_stuff_flat_damp", textured(RenderSetup.nonOitBuilder(FLAT_DAMP_PIPELINE)));
 	static final RenderType WATER = RenderType.create("waves_and_stuff_water", textured(RenderSetup.builder(staged("water", WATER_PIPELINE))));
 	static final RenderType FOAM = RenderType.create("waves_and_stuff_foam", textured(RenderSetup.builder(staged("foam", FOAM_PIPELINE))));
 	/** With shaderpacks foam is opaque terrain: every pack lights that properly, and none mistakes it for water. */
