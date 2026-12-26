@@ -34,11 +34,11 @@ Run through one and it foams and splashes around your feet. Only water that belo
 
 ## Requirements
 
-- Minecraft Java Edition 26.4
+- Minecraft Java Edition 26.4 or 26.4.1
 - Fabric Loader 0.20.0 or newer, on Java 25
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - Optional: Sodium and Iris. With a shader pack on, the waves use that pack's own water
-- Optional: Water & Stuff. The waves become part of its water
+- Optional: Water & Stuff (not released yet). The waves become part of its water
 
 Client-side only. No blocks change, nothing is sent to or needed on the server, and the waves never affect how players move.
 

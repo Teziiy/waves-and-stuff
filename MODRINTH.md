@@ -128,7 +128,7 @@ Open `config/waves-and-stuff.json` in any text editor and save. The sea changes 
 
 | You need | |
 | --- | --- |
-| **Minecraft** | Java Edition 26.4 |
+| **Minecraft** | Java Edition 26.4 or 26.4.1 |
 | **Loader** | Fabric Loader 0.20.0 or newer, on Java 25 |
 | **Library** | [Fabric API](https://modrinth.com/mod/fabric-api) |
 | **Works with** | [Sodium](https://modrinth.com/mod/sodium) and [Iris](https://modrinth.com/mod/iris), both optional |
