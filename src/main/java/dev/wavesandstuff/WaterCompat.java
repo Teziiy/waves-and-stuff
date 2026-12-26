@@ -21,6 +21,8 @@ final class WaterCompat {
 
 	private static boolean present = FabricLoader.getInstance().isModLoaded("water-and-stuff");
 
+	private static boolean tints = present;
+
 	private WaterCompat() {
 	}
 
@@ -38,6 +40,18 @@ final class WaterCompat {
 	/** Whether Water & Stuff draws the waves right now. It can be switched off while playing. */
 	static boolean active() {
 		return present && Impl.active();
+	}
+
+	/** The colour water of this biome gets. Under a shader pack we draw the waves, in the colour picked in Water & Stuff. */
+	static int tint(int biome) {
+		if (tints) {
+			try {
+				return Impl.tint(biome);
+			} catch (LinkageError e) {
+				tints = false; // an older Water & Stuff
+			}
+		}
+		return biome;
 	}
 
 	/** One droplet, in blocks per second. */
@@ -67,6 +81,10 @@ final class WaterCompat {
 
 		static boolean active() {
 			return WaterSurfaces.active();
+		}
+
+		static int tint(int biome) {
+			return WaterSurfaces.tint(biome);
 		}
 
 		static void droplet(double x, double y, double z, double speedX, double speedY, double speedZ) {

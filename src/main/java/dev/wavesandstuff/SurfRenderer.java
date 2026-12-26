@@ -187,7 +187,7 @@ final class SurfRenderer {
 		int block = map.blockOfCell(cell);
 		int m = map.m;
 		int c = corner(cell);
-		int rgb = map.color[block];
+		int rgb = WaterCompat.tint(map.color[block]);
 		light = map.light[block];
 		for (int i = 0; i < 4; i++) {
 			int at = c + (i & 1) + (i >> 1) * m;
@@ -343,7 +343,7 @@ final class SurfRenderer {
 			int cell = mask.sheet.getInt(i);
 			if (!hidden(cell)) {
 				load(cell, false);
-				java.util.Arrays.fill(shade, map.color[map.blockOfCell(cell)]);
+				java.util.Arrays.fill(shade, WaterCompat.tint(map.color[map.blockOfCell(cell)]));
 				rect(cell, 0, 0, SurfMask.PIXELS, SurfMask.PIXELS, 0.0F);
 			}
 		}
@@ -379,7 +379,7 @@ final class SurfRenderer {
 			below = Math.min(below, Math.min(surface(low, c0), surface(low, c1)));
 		}
 		light = map.light[high];
-		int color = map.color[high];
+		int color = WaterCompat.tint(map.color[high]);
 		double out = fromA ? 0.004 : -0.004;
 		// Back over the top of the block as well, or the very edge shows from close up.
 		double in = fromA ? -0.012 : 0.012;
@@ -561,7 +561,7 @@ final class SurfRenderer {
 		float low1 = Math.min(aHigher ? b1 : a1, high1);
 		int block = aHigher ? blockA : blockB;
 		light = map.light[block];
-		int color = scale(map.color[block], shaders ? 1.0F : 0.85F);
+		int color = scale(WaterCompat.tint(map.color[block]), shaders ? 1.0F : 0.85F);
 		// Just clear of the block face, on the lower side.
 		double off = aHigher ? 0.008 : -0.008;
 		int cx = cell % row;

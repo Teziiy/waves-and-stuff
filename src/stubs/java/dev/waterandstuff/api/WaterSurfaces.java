@@ -25,6 +25,8 @@ public final class WaterSurfaces {
 
 	public static native boolean active();
 
+	public static native int tint(int biome);
+
 	public static native void register(Guest guest);
 
 	public static native void droplet(double x, double y, double z, float speedX, float speedY, float speedZ);

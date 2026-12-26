@@ -154,7 +154,7 @@ public final class WavesAndStuff implements ClientModInitializer {
 		TextureAtlas atlas = client.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS);
 		var collector = context.submitNodeCollector();
 		if (!current.damp.isEmpty()) {
-			if (merged && collector.order(0) instanceof SubmitNodeCollection nodes) {
+			if (merged && !shaders && collector.order(0) instanceof SubmitNodeCollection nodes) {
 				// Among the solid things, though it blends: Water & Stuff looks through its water at what is there by then.
 				nodes.solid.submit(new CustomFeatureRenderer.Submit(context.poseStack().last().copy(), SurfPipelines.FLAT_DAMP,
 						(pose, buffer) -> renderer.damp(pose, buffer, atlas, current, false, true)));
