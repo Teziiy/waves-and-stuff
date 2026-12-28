@@ -5,9 +5,15 @@
   "name": "Waves & Stuff",
   "description": "Gentle waves that roll in near the shore, break into foam, slide up over the land and drain away. Client-side only; works with Sodium and Iris shaderpacks.",
   "icon": "assets/waves-and-stuff/icon.png",
+  "authors": ["Teziiy"],
+  "contact": {
+    "homepage": "https://github.com/Teziiy/waves-and-stuff",
+    "sources": "https://github.com/Teziiy/waves-and-stuff",
+    "issues": "https://github.com/Teziiy/waves-and-stuff/issues"
+  },
   "license": "MIT",
   "environment": "client",
-  "entrypoints": { "client": ["dev.wavesandstuff.WavesAndStuff"] },
+  "entrypoints": { "client": ["dev.wavesandstuff.WavesAndStuff"], "modmenu": ["dev.wavesandstuff.ModMenuCompat"] },
   "mixins": ["waves-and-stuff.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.0",

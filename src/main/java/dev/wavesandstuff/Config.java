@@ -61,6 +61,52 @@ public final class Config {
 		}
 	}
 
+	/** Puts changed settings to use straight away. The waves are worked out on another thread, so they get their own copy. */
+	static void use(Config changed) {
+		current = changed.copy();
+	}
+
+	static void save() {
+		try {
+			Files.writeString(FILE, GSON.toJson(current));
+			lastModified = Files.getLastModifiedTime(FILE).toMillis();
+		} catch (IOException e) {
+			WavesAndStuff.LOGGER.warn("Could not save {}", FILE, e);
+		}
+	}
+
+	Config copy() {
+		Config copy = new Config();
+		copy.set(this);
+		return copy;
+	}
+
+	void set(Config from) {
+		enabled = from.enabled;
+		waveHeight = from.waveHeight;
+		secondsBetweenWaves = from.secondsBetweenWaves;
+		spillDistance = from.spillDistance;
+		foam = from.foam;
+		radius = from.radius;
+		splashes = from.splashes;
+		footsteps = from.footsteps;
+		quietShore = from.quietShore;
+	}
+
+	boolean same(Config other) {
+		return GSON.toJson(this).equals(GSON.toJson(other));
+	}
+
+	static float round(float value) {
+		return Math.round(value * 100.0F) / 100.0F;
+	}
+
+	/** 6 rather than 6.0. */
+	static String plain(float value) {
+		float rounded = round(value);
+		return rounded == (int) rounded ? Integer.toString((int) rounded) : Float.toString(rounded);
+	}
+
 	private void clamp() {
 		waveHeight = Math.clamp(waveHeight, 0.0F, 2.0F);
 		secondsBetweenWaves = Math.clamp(secondsBetweenWaves, 7.0F, 60.0F);

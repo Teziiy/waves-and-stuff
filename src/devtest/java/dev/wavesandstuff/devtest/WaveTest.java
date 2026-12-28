@@ -18,6 +18,10 @@ public final class WaveTest implements FabricClientGameTest {
 		context.runOnClient(client -> {
 			client.options.renderDistance().set(8);
 		});
+		if (Boolean.getBoolean("waves.test.settings")) {
+			SettingsTest.run(context);
+			return;
+		}
 		String film = System.getProperty("waves.film");
 		if (film != null) {
 			Film.run(context, java.nio.file.Path.of(film));
