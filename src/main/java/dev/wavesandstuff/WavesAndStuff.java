@@ -1,16 +1,13 @@
 package dev.wavesandstuff;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollection;
@@ -35,9 +32,6 @@ public final class WavesAndStuff implements ClientModInitializer {
 	private static final long MASK_INTERVAL_NS = 33_000_000L;
 
 	private static WavesAndStuff instance;
-
-	private final KeyMapping settingsKey = new KeyMapping("key.waves-and-stuff.settings", InputConstants.KEY_H,
-			KeyMapping.Category.register(Identifier.fromNamespaceAndPath("waves-and-stuff", "keys")));
 
 	private final ExecutorService worker = Executors.newSingleThreadExecutor(task -> {
 		Thread thread = new Thread(task, "Waves & Stuff worker");
@@ -64,7 +58,6 @@ public final class WavesAndStuff implements ClientModInitializer {
 		Config.reloadIfChanged();
 		SurfPipelines.init();
 		WaterCompat.init(this::describe);
-		KeyMappingHelper.registerKeyMapping(settingsKey);
 		ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 		LevelRenderEvents.COLLECT_SUBMITS.register(this::submit);
 	}
@@ -90,11 +83,6 @@ public final class WavesAndStuff implements ClientModInitializer {
 	}
 
 	private void tick(Minecraft client) {
-		while (settingsKey.consumeClick()) {
-			if (client.gui.screen() == null) {
-				client.gui.setScreen(new SettingsScreen(null));
-			}
-		}
 		if (client.level != level) {
 			level = client.level;
 			scanner.reset();

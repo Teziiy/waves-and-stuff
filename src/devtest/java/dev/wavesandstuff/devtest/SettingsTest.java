@@ -52,7 +52,10 @@ final class SettingsTest {
 		var input = context.getInput();
 		input.pressKey(InputConstants.KEY_H);
 		context.waitTicks(3);
-		check("H opens the menu", open(), open());
+		check("H does nothing", !open(), open());
+		boolean key = context.computeOnClient(c -> java.util.Arrays.stream(c.options.keyMappings).anyMatch(k -> k.getName().contains("waves")));
+		check("no key of ours in the controls", !key, key);
+		openMenu();
 		context.takeScreenshot("settings_top");
 		check("has something to scroll", max() > 0, max());
 
@@ -106,8 +109,7 @@ final class SettingsTest {
 		input.pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(3);
 		check("Esc closes back to the game", context.computeOnClient(c -> c.gui.screen() == null), "");
-		input.pressKey(InputConstants.KEY_H);
-		context.waitTicks(3);
+		openMenu();
 		check("reopened with the same values", control(1).getMessage().getString().startsWith(trim(before)), control(1).getMessage().getString());
 		context.clickScreenButton("waves-and-stuff.settings.reset");
 		context.waitTicks(2);
@@ -118,22 +120,12 @@ final class SettingsTest {
 		check("Done closes and saves", context.computeOnClient(c -> c.gui.screen() == null) && file().contains("\"waveHeight\": 0.8,") && file().contains("\"quietShore\": true"), "");
 
 		// Tab and arrows only.
-		input.pressKey(InputConstants.KEY_H);
-		context.waitTicks(3);
+		openMenu();
 		for (int i = 0; i < 9; i++) {
 			input.pressKey(InputConstants.KEY_TAB);
 			context.waitTicks(1);
 		}
 		check("Tab scrolls to the last setting", scrolled() > 0, scrolled());
-		input.pressKey(InputConstants.KEY_ESCAPE);
-		context.waitTicks(3);
-
-		// Typing an h in chat must not open it.
-		input.pressKey(options -> options.keyChat);
-		context.waitTicks(3);
-		input.pressKey(InputConstants.KEY_H);
-		context.waitTicks(3);
-		check("H in chat does not open it", !open(), "");
 		input.pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(3);
 	}
@@ -202,6 +194,11 @@ final class SettingsTest {
 		check("Done goes back to Mod Menu", context.computeOnClient(c -> c.gui.screen()) == mods, "");
 		check("and it is saved", file().contains("\"footsteps\": false"), "");
 		context.runOnClient(c -> c.gui.setScreen(null));
+	}
+
+	private void openMenu() {
+		context.setScreen(() -> new SettingsScreen(null));
+		context.waitTicks(3);
 	}
 
 	private boolean open() {
