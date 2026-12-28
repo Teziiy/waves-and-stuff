@@ -38,18 +38,18 @@ Run through one and it foams and splashes around your feet. Only water that belo
 - Fabric Loader 0.20.0 or newer, on Java 25
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - Optional: Sodium and Iris. With a shader pack on, the waves use that pack's own water
-- Optional: Mod Menu, for a settings button in its list
+- Optional: Mod Menu, to open the settings menu
 - Optional: Water & Stuff (not released yet). The waves become part of its water
 
 Client-side only. No blocks change, nothing is sent to or needed on the server, and the waves never affect how players move.
 
 ## Settings
 
-Press **H** in a world, or use the settings button in Mod Menu. Every setting is there in one scrolling list, and changes
-count straight away. The key can be changed in the game's controls.
+With Mod Menu installed, use the settings button next to Waves & Stuff in its list. Every setting is there in one
+scrolling list, and changes count straight away.
 
-The settings are kept in `config/waves-and-stuff.json`, which can also be edited by hand: it is re-read within two seconds
-of saving.
+The settings are kept in `config/waves-and-stuff.json`, which can also be edited by hand, with or without Mod Menu: it is
+re-read within two seconds of saving.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |

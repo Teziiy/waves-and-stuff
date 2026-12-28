@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.1
+- Removed the H hotkey that came with 1.6.0. The settings menu opens from Mod Menu, and the mod no longer uses any keys.
+
 ## 1.6.0
 - New settings menu with every setting in one scrolling list. Press H in a world, or use the settings button in Mod Menu. The key can be changed in the game's controls.
 - Changes count straight away and are saved for you. Reset to Defaults puts everything back.
