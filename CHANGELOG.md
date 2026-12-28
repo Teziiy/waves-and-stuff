@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0
+- New settings menu with every setting in one scrolling list. Press H in a world, or use the settings button in Mod Menu. The key can be changed in the game's controls.
+- Changes count straight away and are saved for you. Reset to Defaults puts everything back.
+- The mod's icon in the game is now the same sand and foam as on its page.
+- Mod Menu's website and issues buttons now lead to GitHub.
+
 ## 1.5.0
 - Ready for Water & Stuff, a water mod that isn't out yet. When it draws the game's water, it draws the beach waves too, so they are part of the same sea: same color, reflections and soft foam. Splashes become its droplets.
 - That works with Iris shader packs too. If Water & Stuff lets the pack restyle the water, the waves take the water color picked there.

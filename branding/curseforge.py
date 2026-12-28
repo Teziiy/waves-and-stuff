@@ -8,6 +8,9 @@ CF='https://www.curseforge.com/minecraft/'
 for a,b in {'https://modrinth.com/mod/fabric-api':CF+'mc-mods/fabric-api','https://modrinth.com/mod/sodium':CF+'mc-mods/sodium',
             'https://modrinth.com/mod/iris':CF+'mc-mods/irisshaders','https://modrinth.com/shader/complementary-reimagined':CF+'shaders/complementary-reimagined'}.items():
     assert a in s,a; s=s.replace(a,b)
+# 1.6.0 is not on Modrinth, so its settings menu is only mentioned here. Move this into MODRINTH.md when it is.
+a='Open `config/waves-and-stuff.json` in any text editor and save. The sea changes within two seconds, no restart needed.'
+assert a in s; s=s.replace(a,'Press **H** in a world, or use the settings button in Mod Menu, and scroll through every setting. The sea changes straight away, no restart needed.\n\nPrefer a text editor? The same settings, under these names, are in `config/waves-and-stuff.json`.')
 s=s.replace('%">\n<img','%"> <img').replace('</sub>','').replace('<sub>','').replace('<br><br>','').replace('\n<br>\n','\n')
 out=[]
 for i,part in enumerate(re.split(r'</?center>',s)):

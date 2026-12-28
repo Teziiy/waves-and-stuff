@@ -38,13 +38,18 @@ Run through one and it foams and splashes around your feet. Only water that belo
 - Fabric Loader 0.20.0 or newer, on Java 25
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - Optional: Sodium and Iris. With a shader pack on, the waves use that pack's own water
+- Optional: Mod Menu, for a settings button in its list
 - Optional: Water & Stuff (not released yet). The waves become part of its water
 
 Client-side only. No blocks change, nothing is sent to or needed on the server, and the waves never affect how players move.
 
 ## Settings
 
-`config/waves-and-stuff.json`, re-read within two seconds of saving, so it can be tuned in game.
+Press **H** in a world, or use the settings button in Mod Menu. Every setting is there in one scrolling list, and changes
+count straight away. The key can be changed in the game's controls.
+
+The settings are kept in `config/waves-and-stuff.json`, which can also be edited by hand: it is re-read within two seconds
+of saving.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
@@ -64,6 +69,9 @@ Client-side only. No blocks change, nothing is sent to or needed on the server, 
 `./gradlew release` then keeps a copy in `releases` and never overwrites an old one.
 
 `./gradlew runWaveTest` (add `-Pshaders` for Iris) builds a test beach in the game and saves pictures of it.
+
+`./gradlew runWaveTest -Psettings` works the settings menu instead, with real key presses, scrolling and clicks,
+by itself and through Mod Menu.
 
 `bash src/offlinetest/run.sh` checks without the game that the waves never blink and that feet leave foam (first run
 `./gradlew testCommand` and `bash branding/tide/build.sh`).
